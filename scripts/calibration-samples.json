@@ -1,0 +1,80 @@
+[
+  {
+    "id": "sample-1",
+    "part": "1.1",
+    "teacher_band": 3,
+    "note": "Lower B1: covers 1 point (feelings), basic grammar ok, short",
+    "task": {
+      "context": "You attend evening English classes at a learning centre. You received this email from the director.",
+      "input": "Dear Student,\n\nFrom next month, all evening classes will take place online because we are renovating the building. Lessons will be at the same time on a video platform. Please tell us how you feel about this change. We would also like to know what equipment or help you might need at home, and what we could do to keep online lessons interesting.\n\nThe Director",
+      "instruction": "Write an email to your friend, who is in the same class. Tell them how you feel about the change and what you plan to do. Write about 50 words.",
+      "points": ["Say how you feel about the classes moving online.", "Say what equipment or help you need at home.", "Suggest how to keep online lessons interesting."]
+    },
+    "text": "Hi Aziz,\n\nDid you hear about the news? Our classes will be online from next month. I am a bit worried because I dont have good internet at home. But maybe it will be ok. I will try to study hard.\n\nSee you,\nSardor"
+  },
+  {
+    "id": "sample-2",
+    "part": "1.1",
+    "teacher_band": 4,
+    "note": "Upper B1: covers feelings + plans, good simple grammar, one small error",
+    "task": {
+      "context": "You attend evening English classes at a learning centre. You received this email from the director.",
+      "input": "Dear Student,\n\nFrom next month, all evening classes will take place online because we are renovating the building. Lessons will be at the same time on a video platform. Please tell us how you feel about this change. We would also like to know what equipment or help you might need at home, and what we could do to keep online lessons interesting.\n\nThe Director",
+      "instruction": "Write an email to your friend, who is in the same class. Tell them how you feel about the change and what you plan to do. Write about 50 words.",
+      "points": ["Say how you feel about the classes moving online.", "Say what equipment or help you need at home.", "Suggest how to keep online lessons interesting."]
+    },
+    "text": "Hi Kamola,\n\nHave you heard? Our English classes are moving online next month because they are fixing the building. To be honest, I am quite happy about it because I will not have to travel in the cold! I am planning to set up a quiet study corner at home and use my laptop for the video lessons.\n\nWrite back soon!\nMadina"
+  },
+  {
+    "id": "sample-3",
+    "part": "1.2",
+    "teacher_band": 2,
+    "note": "B1: covers only part of requirements, simple grammar, several basic errors",
+    "task": {
+      "context": "You often study at your city library. You received this email from the library manager.",
+      "input": "Dear Reader,\n\nBecause of staff shortages, from 1 May the library will close at 6 p.m. instead of 9 p.m., and the reading room will be closed on Sundays. We know many students prepare for exams here. Please tell us how these changes affect you, which hours are most important for you, and whether you have any ideas that could help us.\n\nThe Library Manager",
+      "instruction": "Write an email to the library manager. Explain how the changes affect you, which hours matter most and what could help. Write 120–150 words.",
+      "points": ["Explain how the new hours affect you.", "Say which hours are most important for you, and why.", "Offer an idea that could help the library."]
+    },
+    "text": "Hi Manager,\n\nI want to say that the new hours is very bad for me. I am student and I study for my exams in library every day. When library close at 6 pm I cannot study because I come from school at 4. It is not enough time. The most important hours is from 7 to 9 because all students come at that time.\n\nI think you should find more workers. Maybe students can help in library for free.\n\nThank you,\nJavlon"
+  },
+  {
+    "id": "sample-4",
+    "part": "1.2",
+    "teacher_band": 4,
+    "note": "Upper B2: covers all 3 points, formal register, several complex structures, only small errors",
+    "task": {
+      "context": "You often study at your city library. You received this email from the library manager.",
+      "input": "Dear Reader,\n\nBecause of staff shortages, from 1 May the library will close at 6 p.m. instead of 9 p.m., and the reading room will be closed on Sundays. We know many students prepare for exams here. Please tell us how these changes affect you, which hours are most important for you, and whether you have any ideas that could help us.\n\nThe Library Manager",
+      "instruction": "Write an email to the library manager. Explain how the changes affect you, which hours matter most and what could help. Write 120–150 words.",
+      "points": ["Explain how the new hours affect you.", "Say which hours are most important for you, and why.", "Offer an idea that could help the library."]
+    },
+    "text": "Dear Library Manager,\n\nI am writing to express my concern about the new opening hours. As a university student who is currently preparing for final exams, I rely heavily on the library as a quiet place to study.\n\nThe change will affect me significantly because I attend classes until 4 p.m. and usually study in the library from 5 to 9 in the evening. If the library closes at 6, I will only have one hour, which is not enough to revise properly. The evening hours between 7 and 9 are the most important for me, as this is when I can concentrate best.\n\nI would like to suggest that you consider recruiting student volunteers to help with basic tasks such as shelving books. This could reduce the workload on your staff and allow you to keep the library open later.\n\nI look forward to hearing from you.\n\nYours sincerely,\nNodira Karimova"
+  },
+  {
+    "id": "sample-5",
+    "part": "2",
+    "teacher_band": 3,
+    "note": "Lower B2: mostly relevant, some complex structures, underdeveloped position, linking unclear",
+    "task": {
+      "context": "",
+      "input": "Some people think that young people spend too much time on their phones. Others believe that smartphones are useful tools for learning. What is your opinion? Write a blog post giving your view.",
+      "instruction": "Write 180–200 words.",
+      "points": []
+    },
+    "text": "Nowadays, smartphones are very popular among young people. Some people think that teenagers spend too much time on their phones and it is bad for them. However, I believe that phones can be very useful.\n\nFirstly, we can use phones for learning. There are many apps which help us to study English, maths and other subjects. For example, I use Duolingo every day and my English is getting better.\n\nSecondly, phones help us to communicate with friends and family. We can send messages and make video calls. This is especially important when someone lives in other city.\n\nOn the other hand, it is true that some young people spend too many time playing games or watching videos. This can be bad for their health and their studies.\n\nIn conclusion, I think that smartphones are useful tools, but we should use them wisely. Parents should help children to manage their screen time."
+  },
+  {
+    "id": "sample-6",
+    "part": "2",
+    "teacher_band": 5,
+    "note": "C1: clear stance, developed arguments with examples, varied complex grammar, few errors",
+    "task": {
+      "context": "",
+      "input": "Some people think that young people spend too much time on their phones. Others believe that smartphones are useful tools for learning. What is your opinion? Write a blog post giving your view.",
+      "instruction": "Write 180–200 words.",
+      "points": []
+    },
+    "text": "It is hardly surprising that the debate around smartphone use among young people continues to divide opinion. While critics point to the addictive nature of social media and its impact on concentration, I am convinced that, when used responsibly, smartphones are invaluable learning tools.\n\nTo begin with, the sheer range of educational resources available on a smartphone is unprecedented. From language-learning platforms such as Zinapoya to academic databases, students now have instant access to materials that were once confined to libraries. A friend of mine, for instance, prepared for the entire Multilevel exam using only her phone and a set of earphones on the bus.\n\nMoreover, smartphones foster collaboration. Group chats, shared documents and video calls enable students to work together regardless of distance, which proved essential during the pandemic when classrooms were closed overnight.\n\nAdmittedly, unregulated screen time can lead to distraction and sleep disruption. Nevertheless, this is an argument for better digital literacy education, not for banning the devices themselves.\n\nOn balance, smartphones empower learners far more than they hinder them, provided we teach young people to use them with purpose rather than on impulse."
+  }
+]
