@@ -8,7 +8,9 @@ import { sfx } from '../../../shared/lib/sound.js';
 import { shuffle } from '../../../shared/lib/steps.js';
 import useCountdown from '../../speaking/components/useCountdown.js';
 import { useUz } from '../components/useUz.jsx';
+import { typeName } from '../components/MarkedText.jsx';
 import { FIXES } from './data.js';
+import { ownItems, spanOf } from './ownMistakes.js';
 import { GameEnd, GameIntro, Hud, comboPoints, starsFor } from './GameFrame.jsx';
 
 const GAME = 'w-fix';
@@ -17,14 +19,6 @@ const MINE = 4; // at most this many from the student's own mistakes
 const SECONDS = 150;
 const COLOR = '#ea580c';
 
-/** A Mistake Bank row → a game item, if its sentence still contains the mistake. */
-function fromBank(m) {
-  const sentence = (m.sentence || '').trim();
-  if (!sentence || !m.original || !m.suggestion || !sentence.includes(m.original) || sentence.length > 220) return null;
-  // Only short word/phrase fixes make a good game question (not "delete this sentence" notes).
-  if (m.original.length > 60 || m.suggestion.startsWith('(') || m.suggestion === m.original) return null;
-  return { id: m.id, mine: true, sentence, wrong: m.original, options: [m.suggestion, m.original], explain: m.explain, uz: m.explain_uz };
-}
 
 const tokens = (s) => [...s.matchAll(/\S+/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
 
@@ -43,16 +37,25 @@ export default function FixTheMistake() {
   const [combo, setCombo] = useState(0);
   const [review, setReview] = useState([]);
   const [mineCount, setMineCount] = useState(0);
+  const [found, setFound] = useState(null); // which of an own sentence's errors the student tapped
   const seconds = useCountdown(SECONDS, stage === 'play', () => setStage('end'));
-  const item = items[i];
+  const base = items[i];
+  // The error being fixed: the one the student found, else the first (shown after two misses).
+  const item = base && found ? { ...base, ...found } : base;
 
-  const span = useMemo(() => {
-    if (!item) return null;
-    const s = item.sentence.indexOf(item.wrong);
-    return [s, s + item.wrong.length];
-  }, [item]);
-  const toks = useMemo(() => (item ? tokens(item.sentence) : []), [item]);
-  const inSpan = (tk) => span && tk.start < span[1] && tk.end > span[0];
+  const span = useMemo(() => (item ? spanOf(item.sentence, item.wrong) : null), [item?.sentence, item?.wrong]);
+  const toks = useMemo(() => (item ? tokens(item.sentence) : []), [item?.sentence]);
+  const hits = (tk, sp) => sp && tk.start < sp[1] && tk.end > sp[0];
+  const inSpan = (tk) => hits(tk, span);
+  const errorAt = (tk) => (base?.errors || [base]).find((e) => hits(tk, spanOf(base.sentence, e.wrong)));
+  // The sentence's other saved errors, shown after the answer so nothing stays hidden.
+  const others = item?.errors ? item.errors.filter((e) => e.wrong !== item.wrong) : [];
+  // Own sentences: say how many mistakes there are, or name the kind.
+  const findAsk = !base?.mine
+    ? t('Tap the wrong word')
+    : base.errors.length > 1
+      ? t('This sentence has {n} mistakes. Tap any one of them', { n: base.errors.length })
+      : t('Find the mistake: {type}', { type: t(typeName(base.type)) });
 
   async function begin() {
     sfx('start');
@@ -60,7 +63,7 @@ export default function FixTheMistake() {
     if (user) {
       try {
         const rows = await api.writing.mistakes();
-        mine = shuffle(rows.filter((m) => !m.mastered).map(fromBank).filter(Boolean)).slice(0, MINE);
+        mine = shuffle(ownItems(rows)).slice(0, MINE);
       } catch {
         /* no bank yet: use the common mistakes */
       }
@@ -70,6 +73,7 @@ export default function FixTheMistake() {
       .map((f) => ({ ...f, mine: false }));
     setItems(shuffle([...mine, ...common]).map((x) => ({ ...x, choices: shuffle(x.options) })));
     setMineCount(mine.length);
+    setFound(null);
     setI(0);
     setStep('find');
     setMisses(0);
@@ -83,8 +87,10 @@ export default function FixTheMistake() {
 
   function tapToken(k) {
     if (step !== 'find') return;
-    if (inSpan(toks[k])) {
+    const hit = errorAt(toks[k]);
+    if (hit) {
       sfx('pop');
+      if (base.mine) setFound({ ...hit, choices: shuffle(hit.options) }); // fix the error they found
       if (misses === 0) setScore((s) => s + 10);
       setStep('fix');
       return;
@@ -126,6 +132,7 @@ export default function FixTheMistake() {
       return;
     }
     setI((n) => n + 1);
+    setFound(null);
     setStep('find');
     setMisses(0);
     setMissed([]);
@@ -141,7 +148,7 @@ export default function FixTheMistake() {
         color={COLOR}
         onStart={begin}
         rules={[
-          'Each sentence has ONE mistake. Tap the wrong word.',
+          'Tap the wrong word. Our sentences have one mistake; yours (📒) may have more, and any of them counts.',
           'Then choose the correct version.',
           'Your own mistakes from your writing checks come first (📒). Fix one perfectly and it is marked as learned.',
           '8 sentences. Find it on the first tap for extra points!',
@@ -169,7 +176,7 @@ export default function FixTheMistake() {
       <Hud score={score} combo={combo} seconds={seconds} totalSeconds={SECONDS} step={i} steps={items.length} color={COLOR} />
       <p className="wg-ask">
         {item.mine && <span className="wg-mine">📒 {t('Your mistake')}</span>}{' '}
-        {step === 'find' ? t('Tap the wrong word') : step === 'fix' ? t('Choose the correct version') : ''}
+        {step === 'find' ? findAsk : step === 'fix' ? t('Choose the correct version') : ''}
       </p>
       <section className="card wg-sentence">
         {toks.map((tk, k) => {
@@ -206,6 +213,11 @@ export default function FixTheMistake() {
       {step === 'done' && (
         <>
           {item.explain && <p className="wg-feedback card">💡 {(uz && item.uz) || item.explain}</p>}
+          {others.length > 0 && (
+            <p className="wg-feedback card">
+              📒 {t('Also in this sentence:')} {others.map((e) => `${e.wrong} → ${e.options[0]}`).join(' · ')}
+            </p>
+          )}
           <button type="button" className="btn btn--big wg-next" onClick={next} style={{ background: COLOR }}>
             {i + 1 >= items.length ? t('See results') : t('Next')} →
           </button>
