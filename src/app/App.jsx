@@ -52,6 +52,8 @@ const PointHunter = page(() => import('../features/writing/games/PointHunter.jsx
 const RegisterSwitch = page(() => import('../features/writing/games/RegisterSwitch.jsx'));
 const LetterPuzzle = page(() => import('../features/writing/games/LetterPuzzle.jsx'));
 const FixTheMistake = page(() => import('../features/writing/games/FixTheMistake.jsx'));
+const WritingWords = page(() => import('../features/writing/words/WordsHome.jsx'));
+const WritingWordPack = page(() => import('../features/writing/words/WordPack.jsx'));
 
 export function PageLoading() {
   return (
@@ -181,6 +183,8 @@ function Screens() {
           <Route path="/writing/games/register-switch" element={<RegisterSwitch />} />
           <Route path="/writing/games/letter-puzzle" element={<LetterPuzzle />} />
           <Route path="/writing/games/fix-the-mistake" element={<FixTheMistake />} />
+          <Route path="/writing/words" element={<WritingWords />} />
+          <Route path="/writing/words/:id" element={<WritingWordPack />} />
           <Route path="/writing/result/:attemptId" element={<Gate why="Log in to see your writing feedback."><WritingResult /></Gate>} />
           <Route path="/writing/:part/:id" element={<WritingTask />} />
           <Route path="/games" element={<Games />} />

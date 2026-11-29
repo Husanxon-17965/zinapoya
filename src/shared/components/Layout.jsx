@@ -26,16 +26,17 @@ const CEFR_MENUS = {
   writing: [
     ['/writing', '✍️', 'Writing'],
     ['/writing/games', '🎮', 'Games'],
+    ['/writing/words', '📚', 'Words'],
   ],
 };
 /** Which CEFR section a page belongs to. Everything that is not the hub or writing is speaking. */
 export const cefrSection = (pathname) => (pathname === '/cefr' ? 'hub' : pathname === '/writing' || pathname.startsWith('/writing/') ? 'writing' : 'speaking');
 const GUEST_HIDDEN = ['/progress', '/history'];
 // Links that stay lit on their inner pages too (/games/quiz lights "Games").
-const SECTIONS = ['/games', '/vocab', '/teacher', '/writing/games'];
-/** Is a menu link "on" for this page? "Writing" stays lit on tasks and results, but not on the writing games. */
+const SECTIONS = ['/games', '/vocab', '/teacher', '/writing/games', '/writing/words'];
+/** Is a menu link "on" for this page? "Writing" stays lit on tasks and results, but not on the writing games or words. */
 function isOn(to, pathname) {
-  if (to === '/writing') return pathname.startsWith('/writing') && !pathname.startsWith('/writing/games');
+  if (to === '/writing') return pathname.startsWith('/writing') && !pathname.startsWith('/writing/games') && !pathname.startsWith('/writing/words');
   return SECTIONS.includes(to) ? pathname === to || pathname.startsWith(`${to}/`) : pathname === to;
 }
 const GENERAL = ['/my', '/profile', '/teacher', '/privacy', '/reset-password'];

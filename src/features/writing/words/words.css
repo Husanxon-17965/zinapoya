@@ -1,0 +1,291 @@
+/* Words for writing (src/features/writing/words). Site colour tokens, so light and dark mode both work. */
+
+.ww-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.ww-head h1 {
+  margin: 0 0 4px;
+}
+.ww-head p {
+  margin: 0;
+}
+.ww-tabs {
+  flex-wrap: wrap;
+}
+
+/* Level and register tags */
+.ww-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ww-badge--level {
+  background: var(--tint-indigo);
+  color: var(--ink-indigo);
+}
+.ww-badge--b2 {
+  background: var(--tint-cyan);
+  color: var(--ink-cyan);
+}
+.ww-badge--c1 {
+  background: var(--tint-violet);
+  color: var(--ink-indigo);
+}
+.ww-badge--formal {
+  background: var(--tint-amber);
+  color: var(--ink-warn);
+}
+.ww-badge--informal {
+  background: var(--tint-good);
+  color: var(--ink-good);
+}
+.ww-badge--neutral {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* Pack page */
+.ww-hero {
+  margin-bottom: 0;
+}
+.ww-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ww-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ww-filter button {
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ww-filter button small {
+  color: var(--muted);
+  font-weight: 700;
+}
+.ww-filter button.is-on {
+  border-color: var(--c, var(--primary));
+  background: color-mix(in srgb, var(--c, var(--primary)) 14%, transparent);
+}
+.ww-legend {
+  margin: 0;
+  line-height: 2;
+}
+
+/* Taller cards: the back holds meaning, Uzbek, example and collocations */
+.ww-flip {
+  height: 270px;
+}
+.ww-flip__uztag {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 0.72rem;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+.ww-flip .flip__front {
+  border-bottom-color: var(--c);
+}
+.ww-flip__badges {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ww-flip .flip__back {
+  background: var(--c);
+  gap: 6px;
+}
+.ww-flip__uz {
+  margin: 0;
+  font-weight: 700;
+  opacity: 0.95;
+}
+.ww-flip__colls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.ww-flip__colls span {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.ww-flip:focus-visible {
+  outline: 3px solid var(--c);
+  outline-offset: 3px;
+  border-radius: 20px;
+}
+
+.ww-use h3 {
+  margin: 0 0 10px;
+}
+.ww-use__list {
+  display: grid;
+  gap: 8px;
+}
+.ww-use__task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 56px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+.ww-use__task:hover {
+  border-color: var(--c);
+}
+.ww-use__task > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+}
+.ww-use__task small {
+  color: var(--muted);
+}
+
+/* Phrase bank */
+.ww-warn {
+  margin: 0;
+  border-left: 5px solid var(--ink-warn);
+  line-height: 1.5;
+}
+.ww-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.ww-group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 4px;
+}
+.ww-part {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.ww-tip {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.ww-phrases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.ww-phrases li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.ww-phrase {
+  font-weight: 700;
+}
+.ww-phrase__tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* Linker ladder: C1 on top, each rung a little further right, like steps */
+.ww-ladder {
+  display: grid;
+  gap: 12px;
+}
+.ww-rung {
+  margin-left: calc(var(--rung) * 4%);
+  border-left: 6px solid var(--primary);
+}
+.ww-rung--b2 {
+  border-left-color: #0891b2;
+}
+.ww-rung--c1 {
+  border-left-color: #7c3aed;
+}
+.ww-rung h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.ww-linkers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ww-linker {
+  display: grid;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 6px 12px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ww-linker:hover {
+  border-color: var(--primary);
+}
+.ww-linker small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.ww-ladder__foot {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .ww-rung {
+    margin-left: 0;
+  }
+  .ww-groups {
+    grid-template-columns: 1fr;
+  }
+}

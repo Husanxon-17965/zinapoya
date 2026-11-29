@@ -29,6 +29,7 @@ src/
 │   │   ├── pages/       WritingHome, WritingTask, WritingResult
 │   │   ├── components/  Task card, word bar, checklist, marked text, score card
 │   │   ├── games/       Writing games (/writing/games): Point Hunter, Register Switch, Letter Puzzle, Fix the Mistake
+│   │   ├── words/       Words for writing (/writing/words): topic packs, phrase bank, linker ladder (data.js + tests)
 │   │   └── i18n/        Uzbek and Russian text for the writing pages
 │   ├── games/           Quiz, Word Sprint, Roulette, Linker Bingo, Story Builder, Debate, Say It Right
 │   ├── words/           Topic vocabulary and the phrase bank
@@ -48,7 +49,7 @@ src/
 
 `/cefr` is the CEFR hub: one card per exam section. Each section has its own pages and its own top menu
 (see `CEFR_MENUS` in `shared/components/Layout.jsx`): Speaking = `/speaking`, games, words, progress, history;
-Writing = `/writing` and `/writing/games`. A new section (Listening, Reading) gets its own menu there.
+Writing = `/writing`, `/writing/games` and `/writing/words`. A new section (Listening, Reading) gets its own menu there.
 
 ## Rules of thumb
 
