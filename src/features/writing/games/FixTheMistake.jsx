@@ -1,6 +1,6 @@
 // Fix the Mistake (plan 7 #3): find the wrong word, then choose the fix.
 // Your own mistakes from the Mistake Bank come first, then common mistakes of Uzbek learners.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../../app/state.jsx';
 import { api } from '../../../shared/lib/api.js';
 import { useT } from '../../../i18n/index.js';
@@ -10,7 +10,7 @@ import useCountdown from '../../speaking/components/useCountdown.js';
 import { useUz } from '../components/useUz.jsx';
 import { typeName } from '../components/MarkedText.jsx';
 import { FIXES } from './data.js';
-import { ownItems, spanOf } from './ownMistakes.js';
+import { ownItems, spanOf, showFix } from './ownMistakes.js';
 import FixDemo from './FixDemo.jsx';
 import { GameEnd, GameIntro, Hud, comboPoints, starsFor } from './GameFrame.jsx';
 
@@ -19,7 +19,6 @@ const ITEMS = 8;
 const MINE = 4; // at most this many from the student's own mistakes
 const SECONDS = 150;
 const COLOR = '#ea580c';
-
 
 const tokens = (s) => [...s.matchAll(/\S+/g)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
 
@@ -86,10 +85,24 @@ export default function FixTheMistake() {
     setStage('play');
   }
 
+  // One answer per tap: a fast double tap (or a tap during the re-render) must not count twice.
+  const lock = useRef(false);
+  const optionsRef = useRef(null);
+  const nextRef = useRef(null);
+  const [shake, setShake] = useState(null); // token that was just tapped wrongly
+
+  // Bring the choices, then the Next button, into view on small phones.
+  useEffect(() => {
+    lock.current = false;
+    const el = step === 'fix' ? optionsRef.current : step === 'done' ? nextRef.current : null;
+    el?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  }, [step, i]);
+
   function tapToken(k) {
-    if (step !== 'find') return;
+    if (step !== 'find' || lock.current || missed.includes(k)) return;
     const hit = errorAt(toks[k]);
     if (hit) {
+      lock.current = true;
       sfx('pop');
       if (base.mine) setFound({ ...hit, choices: shuffle(hit.options) }); // fix the error they found
       if (misses === 0) setScore((s) => s + 10);
@@ -100,11 +113,16 @@ export default function FixTheMistake() {
     const m = misses + 1;
     setMisses(m);
     setMissed((x) => [...x, k]);
-    if (m >= 2) setStep('fix'); // show where it is after two misses
+    setShake(k);
+    if (m >= 2) {
+      lock.current = true;
+      setStep('fix'); // show where it is after two misses
+    }
   }
 
   function choose(option) {
-    if (step !== 'fix') return;
+    if (step !== 'fix' || lock.current) return;
+    lock.current = true;
     const ok = option === item.options[0];
     const perfect = ok && misses === 0;
     const newCombo = ok ? combo + 1 : 0;
@@ -118,7 +136,7 @@ export default function FixTheMistake() {
       ...r,
       {
         ok: perfect,
-        title: `${item.mine ? '📒 ' : ''}${item.sentence.replace(item.wrong, `[${item.wrong} → ${item.options[0]}]`)}`,
+        title: `${item.mine ? '📒 ' : ''}${showFix(item.sentence, item.wrong, item.options[0])}`,
         detail: item.explain,
         detail_uz: item.uz,
       },
@@ -128,6 +146,7 @@ export default function FixTheMistake() {
   }
 
   function next() {
+    if (step !== 'done') return;
     if (i + 1 >= items.length) {
       setStage('end');
       return;
@@ -137,6 +156,7 @@ export default function FixTheMistake() {
     setStep('find');
     setMisses(0);
     setMissed([]);
+    setShake(null);
     setPicked(null);
   }
 
@@ -175,29 +195,34 @@ export default function FixTheMistake() {
   return (
     <div className="wg-page" style={{ '--gc': COLOR }}>
       <Hud score={score} combo={combo} seconds={seconds} totalSeconds={SECONDS} step={i} steps={items.length} color={COLOR} />
-      <p className="wg-ask">
-        {item.mine && <span className="wg-mine">📒 {t('Your mistake')}</span>}{' '}
-        {step === 'find' ? findAsk : step === 'fix' ? t('Choose the correct version') : ''}
+      {item.mine && <span className="wg-mine wg-mine--center">📒 {t('Your mistake')}</span>}
+      <p className="wg-ask fx-ask" aria-live="polite">
+        <b className="fx-ask__n">{step === 'find' ? 1 : step === 'fix' ? 2 : 3}</b>
+        <span>{step === 'find' ? findAsk : step === 'fix' ? t('Choose the correct version') : t('Read why, then press Next')}</span>
       </p>
       <section className="card wg-sentence">
         {toks.map((tk, k) => {
           const show = step !== 'find' && inSpan(tk);
+          const miss = missed.includes(k);
           return (
             <button
               key={k}
               type="button"
-              className={`wg-token ${show ? 'is-wrong-word' : ''} ${missed.includes(k) ? 'is-missed' : ''}`}
+              className={`wg-token ${show ? 'is-wrong-word' : ''} ${miss ? 'is-missed' : ''} ${shake === k ? 'is-shake' : ''}`}
               onClick={() => tapToken(k)}
-              disabled={step !== 'find'}
+              onAnimationEnd={() => setShake(null)}
+              disabled={step !== 'find' || miss}
             >
               {tk.text}
             </button>
           );
         })}
       </section>
+      {step === 'find' && misses === 1 && <p className="fx-hint">🙂 {t('Not this word. Try once more!')}</p>}
+      {step === 'fix' && misses >= 2 && <p className="fx-hint">👆 {t('Here is the mistake (in red). Now choose the fix.')}</p>}
 
       {step !== 'find' && (
-        <div className="wg-options">
+        <div className="wg-options" ref={optionsRef}>
           {item.choices.map((o) => {
             const state = step === 'done' ? (o === item.options[0] ? 'is-right' : o === picked ? 'is-wrong' : 'is-dim') : '';
             return (
@@ -219,7 +244,7 @@ export default function FixTheMistake() {
               📒 {t('Also in this sentence:')} {others.map((e) => `${e.wrong} → ${e.options[0]}`).join(' · ')}
             </p>
           )}
-          <button type="button" className="btn btn--big wg-next" onClick={next} style={{ background: COLOR }}>
+          <button type="button" ref={nextRef} className="btn btn--big wg-next" onClick={next} style={{ background: COLOR }}>
             {i + 1 >= items.length ? t('See results') : t('Next')} →
           </button>
         </>

@@ -263,6 +263,8 @@ export default {
   'Read why, then press Next': 'Прочитайте, почему, и нажмите «Дальше»',
   '“go” is the wrong word': '«go» — неверное слово',
   'Correct!': 'Верно!',
+  'Not this word. Try once more!': 'Не это слово. Попробуйте ещё раз!',
+  'Here is the mistake (in red). Now choose the fix.': 'Вот ошибка (красным). Теперь выберите исправление.',
   'Then choose the correct version.': 'Затем выберите правильный вариант.',
   'Your own mistakes from your writing checks come first (📒). Fix one perfectly and it is marked as learned.': 'Сначала идут ваши ошибки из проверок письма (📒). Исправьте с первой попытки — и она отметится как выученная.',
   '8 sentences. Find it on the first tap for extra points!': '8 предложений. Найдите ошибку с первого раза — получите дополнительные очки!',

@@ -319,17 +319,31 @@ const int = (x: unknown, lo: number, hi: number, dflt: number) => {
   return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt;
 };
 
-/** Find `needle` in `text` at or after `from`; falls back to anywhere, then case-insensitive. */
+/**
+ * Find `needle` in `text` at or after `from`; falls back to anywhere, then case-insensitive.
+ * Whole words first: the pronoun "i" must never be found inside "Hi" or "is".
+ * Inside-a-word matches are a last resort, and only for quotes of 3+ letters.
+ */
+const WORD_CH = /[\p{L}\p{N}']/u;
 function locate(text: string, needle: string, from: number, taken: Array<[number, number]>) {
   if (!needle) return -1;
   const free = (s: number) => !taken.some(([a, b]) => s < b && s + needle.length > a);
-  const scan = (hay: string, n: string, start: number) => {
-    for (let i = hay.indexOf(n, start); i !== -1; i = hay.indexOf(n, i + 1)) if (free(i)) return i;
+  const whole = (hay: string, s: number) => {
+    const e = s + needle.length;
+    const okStart = !WORD_CH.test(needle[0]) || s === 0 || !WORD_CH.test(hay[s - 1]);
+    const okEnd = !WORD_CH.test(needle[needle.length - 1]) || e >= hay.length || !WORD_CH.test(hay[e]);
+    return okStart && okEnd;
+  };
+  const scan = (hay: string, n: string, start: number, wholeOnly: boolean) => {
+    for (let i = hay.indexOf(n, start); i !== -1; i = hay.indexOf(n, i + 1)) if (free(i) && (!wholeOnly || whole(hay, i))) return i;
     return -1;
   };
-  let i = scan(text, needle, from);
-  if (i === -1) i = scan(text, needle, 0);
-  if (i === -1) i = scan(text.toLowerCase(), needle.toLowerCase(), 0);
+  const lower = text.toLowerCase();
+  const n = needle.toLowerCase();
+  let i = scan(text, needle, from, true);
+  if (i === -1) i = scan(text, needle, 0, true);
+  if (i === -1) i = scan(lower, n, 0, true);
+  if (i === -1 && needle.trim().length >= 3) i = scan(text, needle, 0, false);
   return i;
 }
 

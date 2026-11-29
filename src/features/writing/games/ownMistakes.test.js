@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ownItems, spanOf } from './ownMistakes.js';
+import { ownItems, spanOf, findWords, showFix } from './ownMistakes.js';
 
 const S = 'I can not wait three weeks without phone because it is broke.';
 const row = (id, original, suggestion, extra = {}) => ({ id, sentence: S, type: 'grammar', original, suggestion, explain: 'x', ...extra });
@@ -33,4 +33,16 @@ test('Fix the Mistake: skips learned, unusable and missing-text errors', () => {
 
 test('Fix the Mistake: spanOf finds the wrong text', () => {
   assert.deepEqual(spanOf(S, 'can not'), [2, 9]);
+});
+
+test('Fix the Mistake: whole words only — "i" is not the "i" inside "Hi"', () => {
+  const hi = 'Hi Sam, i think it is a great idea.';
+  assert.deepEqual(findWords(hi, 'i'), [8, 9]);
+  assert.equal(showFix(hi, 'i', 'I'), 'Hi Sam, [i → I] think it is a great idea.');
+  assert.equal(findWords('Hi Sam!', 'i'), null, 'only inside a word: not there');
+  assert.deepEqual(findWords('The fit is fine, I like it.', 'it'), [24, 26], 'skips "it" inside "fit", finds "it."');
+  assert.deepEqual(findWords('My sister in law.', 'in'), [10, 12]);
+  assert.deepEqual(findWords('Dear sir,', 'sir,'), [5, 9], 'punctuation at the edge is fine');
+  // A sentence where the saved mistake only appears inside another word is skipped.
+  assert.equal(ownItems([{ id: 1, sentence: 'Hi Sam,', type: 'grammar', original: 'i', suggestion: 'I' }]).length, 0);
 });

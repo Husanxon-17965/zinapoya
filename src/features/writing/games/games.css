@@ -186,8 +186,14 @@
   line-height: 1.45;
   cursor: pointer;
 }
-.wg-option:hover:not(:disabled) {
-  border-color: var(--primary);
+@media (hover: hover) {
+  .wg-option:hover:not(:disabled) {
+    border-color: var(--primary);
+  }
+}
+.wg-option {
+  min-height: 56px;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
 }
 .wg-option.is-right {
   border-color: var(--good);
@@ -261,21 +267,44 @@
 .wg-sentence {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px 8px;
   justify-content: center;
   font-size: 1.2rem;
 }
+/* Comfortable, reliable taps: no double-tap zoom delay, no grey flash, clear pressed state. */
+/* Auto-scroll stops clear of the sticky score bar (top) and the phone tab bar (bottom). */
+.wg-options,
+.wg-next {
+  scroll-margin-top: 150px;
+  scroll-margin-bottom: 110px;
+}
+.wg-token,
+.wg-option,
+.wg-next {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
 .wg-token {
-  border: 1px solid var(--line);
+  border: 2px solid var(--line);
   background: var(--bg);
   color: var(--text);
-  border-radius: 10px;
-  padding: 6px 10px;
-  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 13px;
+  min-height: 48px;
+  min-width: 44px;
   font: inherit;
   cursor: pointer;
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
 }
-.wg-token:hover:not(:disabled) {
+@media (hover: hover) {
+  .wg-token:hover:not(:disabled) {
+    border-color: var(--gc);
+  }
+}
+.wg-token:active:not(:disabled),
+.wg-option:active:not(:disabled) {
+  transform: scale(0.96);
   border-color: var(--gc);
 }
 .wg-token:disabled {
@@ -285,6 +314,35 @@
   border-color: var(--bad);
   text-decoration: line-through;
   opacity: 0.6;
+}
+.wg-mine--center {
+  justify-self: center;
+}
+.fx-ask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+.fx-ask__n {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gc);
+  color: #fff;
+  font-size: 0.95rem;
+}
+.fx-hint {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--muted);
+  animation: wg-in 0.25s ease;
 }
 .wg-token.is-wrong-word {
   border-color: var(--bad);

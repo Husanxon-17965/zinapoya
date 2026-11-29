@@ -263,6 +263,8 @@ export default {
   'Read why, then press Next': 'Sababini o‘qing, keyin "Keyingisi"ni bosing',
   '“go” is the wrong word': '“go” — noto‘g‘ri so‘z',
   'Correct!': 'To‘g‘ri!',
+  'Not this word. Try once more!': 'Bu so‘z emas. Yana bir marta urinib ko‘ring!',
+  'Here is the mistake (in red). Now choose the fix.': 'Xato shu yerda (qizil). Endi to‘g‘ri variantni tanlang.',
   'Then choose the correct version.': 'Keyin to‘g‘ri variantni tanlang.',
   'Your own mistakes from your writing checks come first (📒). Fix one perfectly and it is marked as learned.': 'Avval yozma ishlaringizdagi o‘z xatolaringiz chiqadi (📒). Uni birinchi urinishda tuzatsangiz, o‘rganilgan deb belgilanadi.',
   '8 sentences. Find it on the first tap for extra points!': '8 ta gap. Birinchi bosishda topsangiz, qo‘shimcha ball!',
