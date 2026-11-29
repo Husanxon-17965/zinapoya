@@ -1,5 +1,5 @@
-// /writing/words — words for writing (plan section 8): topic packs, the Function Phrase Bank, the Linker ladder.
-// ?tab=phrases / ?tab=linkers opens a tab directly.
+// /writing/words — words for writing (plan section 8): topic packs, phrase bank, structures, linker ladder.
+// ?tab=phrases / structures / linkers opens a tab directly.
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../app/state.jsx';
 import { useT } from '../../../i18n/index.js';
@@ -7,29 +7,74 @@ import { speak } from '../../../shared/lib/speech.js';
 import { sfx } from '../../../shared/lib/sound.js';
 import useSaved from '../../words/components/useSaved.js';
 import { UzToggle, useUz } from '../components/useUz.jsx';
-import { WRITING_PACKS, PHRASE_BANK, LINKER_LADDER, LINKER_JOBS } from './data.js';
-import { Badge, SaveStar } from './bits.jsx';
+import { WRITING_PACKS, LINKER_LADDER, LEVELS } from './data.js';
+import { PHRASE_BANK } from './phrases.js';
+import { STRUCTURES } from './structures.js';
+import { KNOWN_KEY, knownId, useStoredMap } from './useStored.js';
+import { Badge } from './bits.jsx';
+import PhraseBank from './PhraseBank.jsx';
+import Structures from './Structures.jsx';
+import LinkerLadder from './LinkerLadder.jsx';
 import '../writing.css';
 import './words.css';
 
+const ALL_WORDS = WRITING_PACKS.flatMap((p) => p.words.map((w) => ({ ...w, pack: p })));
+const COUNTS = {
+  packs: ALL_WORDS.length,
+  phrases: PHRASE_BANK.reduce((n, g) => n + g.items.length, 0),
+  structures: STRUCTURES.length,
+  linkers: LINKER_LADDER.reduce((n, l) => n + l.items.length, 0),
+};
 const TABS = [
-  ['packs', '🗂️', 'Topic packs'],
-  ['phrases', '🧩', 'Phrase bank'],
-  ['linkers', '🪜', 'Linker ladder'],
+  ['packs', '🗂️', 'Topic packs', 'words'],
+  ['phrases', '🧩', 'Phrase bank', 'phrases'],
+  ['structures', '🏗️', 'Structures', 'structures'],
+  ['linkers', '🪜', 'Linker ladder', 'linkers'],
 ];
-const PART_LABEL = { '1.1': 'Task 1.1', '1.2': 'Task 1.2', 2: 'Part 2', both: 'Part 1 and 2' };
+
+/** The same word for everyone all day, a new one tomorrow. */
+const wordOfTheDay = () => ALL_WORDS[Math.floor(Date.now() / 86400000) % ALL_WORDS.length];
+
+function WordOfTheDay() {
+  const t = useT();
+  const [uz] = useUz();
+  const w = wordOfTheDay();
+  return (
+    <section className="ww-wotd" style={{ '--c': w.pack.color }}>
+      <div className="ww-wotd__top">
+        <small>⭐ {t('Word of the day')}</small>
+        <span>
+          <Badge kind="level" value={w.level} /> <Badge kind="register" value={w.register} />
+        </span>
+      </div>
+      <p className="ww-wotd__word">
+        {w.word}
+        <button type="button" className="icon-btn" title={t('Listen')} aria-label={t('Listen')} onClick={() => speak(w.word.replace(/\(.*?\)/g, ''))}>
+          🔊
+        </button>
+      </p>
+      <p className="ww-wotd__meaning">{uz ? w.uz : w.meaning}</p>
+      <p className="ww-wotd__example">“{w.example}”</p>
+      <Link to={`/writing/words/${w.pack.id}`} className="ww-wotd__link" onClick={() => sfx('click')}>
+        {w.pack.emoji} {t(w.pack.title)} →
+      </Link>
+    </section>
+  );
+}
 
 export default function WordsHome() {
   const t = useT();
-  const [uz] = useUz();
   const { user } = useApp();
   const saved = useSaved();
+  const [known] = useStoredMap(KNOWN_KEY);
   const [params, setParams] = useSearchParams();
   const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'packs';
   const pick = (k) => {
     sfx('click');
     setParams(k === 'packs' ? {} : { tab: k }, { replace: true });
   };
+  const knownIn = (p) => p.words.filter((w) => known[knownId(p.id, w.word)]).length;
+  const knownAll = WRITING_PACKS.reduce((n, p) => n + knownIn(p), 0);
 
   return (
     <div className="w-page ww-page">
@@ -37,97 +82,85 @@ export default function WordsHome() {
         <Link to="/cefr">🗣️ CEFR</Link> <span aria-hidden="true">›</span> <Link to="/writing">✍️ {t('Writing')}</Link> <span aria-hidden="true">›</span>{' '}
         <span>📚 {t('Words')}</span>
       </nav>
-      <div className="ww-head">
-        <div>
-          <h1>📚 {t('Words for writing')}</h1>
-          <p className="muted">{t('Topic words, ready phrases for each job in an email or post, and linking words from B1 to C1.')}</p>
-        </div>
-        <UzToggle />
-      </div>
 
-      <div className="tabs ww-tabs" role="tablist">
+      <section className="ww-banner">
+        <div className="ww-banner__text">
+          <h1>📚 {t('Words for writing')}</h1>
+          <p>{t('Topic words, ready phrases for each job in an email or post, grammar structures and linking words from B1 to C1.')}</p>
+          <UzToggle />
+        </div>
+        <div className="ww-stats">
+          {TABS.map(([k, emoji, label, unit]) => (
+            <button key={k} type="button" className={`ww-stat ${tab === k ? 'is-on' : ''}`} onClick={() => pick(k)}>
+              <span className="ww-stat__n">{COUNTS[k]}</span>
+              <span className="ww-stat__l">
+                {emoji} {t(unit)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="ww-tabs" role="tablist">
         {TABS.map(([k, emoji, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab ${tab === k ? 'tab--on' : ''}`} onClick={() => pick(k)}>
-            {emoji} {t(label)}
+          <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'is-on' : ''} onClick={() => pick(k)}>
+            <span aria-hidden="true">{emoji}</span> {t(label)}
           </button>
         ))}
       </div>
 
       {tab === 'packs' && (
-        <div className="vocab-grid">
-          {WRITING_PACKS.map((p) => (
-            <Link key={p.id} to={`/writing/words/${p.id}`} className="vocab-card" style={{ '--c': p.color }} onClick={() => sfx('click')}>
-              <span className="vocab-card__emoji">{p.emoji}</span>
-              <h3>{t(p.title)}</h3>
-              <p>{t(p.intro)}</p>
-              <div className="vocab-card__meta">
-                <span>{t('{n} words', { n: p.words.length })}</span>
-                {['B1', 'B2', 'C1'].map((l) => {
-                  const n = p.words.filter((w) => w.level === l).length;
-                  return n ? <span key={l}>{l} · {n}</span> : null;
-                })}
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {tab === 'phrases' && (
         <>
-          <p className="card ww-warn">
-            ⚠️ {uz
-              ? 'Iboralarni g‘isht kabi ishlating, tayyor matn sifatida emas: rasmiy mezonlar yodlangan, ko‘chirilgan javobga 1-ball beradi.'
-              : t('Use phrases as building blocks, not as a memorised text: the official rules give band 1 to memorised, copied answers.')}
-          </p>
-          <div className="ww-groups">
-            {PHRASE_BANK.map((g) => (
-              <section key={g.id} className="card ww-group">
-                <h3>
-                  <span aria-hidden="true">{g.emoji}</span> {t(g.job)}
-                  <small className="ww-part">{t(PART_LABEL[g.part])}</small>
-                </h3>
-                <p className="ww-tip">💡 {uz ? g.uz : t(g.tip)}</p>
-                <ul className="ww-phrases">
-                  {g.items.map((x) => (
-                    <li key={x.text}>
-                      <span className="ww-phrase">{x.text}</span>
-                      <span className="ww-phrase__tags">
-                        <Badge kind="register" value={x.register} />
-                        <Badge kind="level" value={x.level} />
-                        <button type="button" className="icon-btn" title={t('Listen')} aria-label={t('Listen')} onClick={() => speak(x.text.replace(/…/g, ''))}>
-                          🔊
-                        </button>
-                        {user && <SaveStar text={x.text} refId={`w-${g.id}`} saved={saved} />}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))}
+          <div className="ww-packs-top">
+            <WordOfTheDay />
+            <div className="card ww-mine">
+              <strong>🧠 {t('Words you know')}</strong>
+              <p className="ww-mine__n">
+                {knownAll} <small>/ {ALL_WORDS.length}</small>
+              </p>
+              <div className="ww-meter" role="progressbar" aria-valuemin={0} aria-valuemax={ALL_WORDS.length} aria-valuenow={knownAll}>
+                <span style={{ width: `${(knownAll / ALL_WORDS.length) * 100}%` }} />
+              </div>
+              <p className="muted small">{t('Flip a card and tap “I know it”. Saved on this device.')}</p>
+            </div>
+          </div>
+          <div className="ww-packs">
+            {WRITING_PACKS.map((p) => {
+              const k = knownIn(p);
+              return (
+                <Link key={p.id} to={`/writing/words/${p.id}`} className="ww-pack" style={{ '--c': p.color }} onClick={() => sfx('click')}>
+                  <span className="ww-pack__emoji" aria-hidden="true">
+                    {p.emoji}
+                  </span>
+                  <h3>{t(p.title)}</h3>
+                  <p>{t(p.intro)}</p>
+                  <div className="ww-pack__levels" aria-label={t('Levels')}>
+                    {LEVELS.map((l) => {
+                      const n = p.words.filter((w) => w.level === l).length;
+                      return n ? (
+                        <span key={l} className={`ww-pack__lv ww-pack__lv--${l.toLowerCase()}`} style={{ flex: n }} title={`${l}: ${n}`}>
+                          {l}
+                        </span>
+                      ) : null;
+                    })}
+                  </div>
+                  <div className="ww-pack__foot">
+                    <span>{t('{n} words', { n: p.words.length })}</span>
+                    <span className={k ? 'ww-pack__known' : ''}>{k ? `✓ ${k}/${p.words.length}` : t('Start')} →</span>
+                  </div>
+                  <div className="ww-meter ww-meter--thin" aria-hidden="true">
+                    <span style={{ width: `${(k / p.words.length) * 100}%` }} />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </>
       )}
 
-      {tab === 'linkers' && (
-        <div className="ww-ladder">
-          {[...LINKER_LADDER].reverse().map((step, n) => (
-            <section key={step.level} className={`card ww-rung ww-rung--${step.level.toLowerCase()}`} style={{ '--rung': LINKER_LADDER.length - 1 - n }}>
-              <h3>
-                <Badge kind="level" value={step.level} /> {uz ? step.uz : t(step.note)}
-              </h3>
-              <div className="ww-linkers">
-                {step.items.map(([w, job]) => (
-                  <button key={w} type="button" className="ww-linker" onClick={() => speak(w)} title={t('Listen')}>
-                    <strong>{w}</strong>
-                    <small>{uz ? LINKER_JOBS[job].uz : t(LINKER_JOBS[job].label)}</small>
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
-          <p className="muted small ww-ladder__foot">🪜 {t('Climb one step at a time: use the B2 linkers well before you try C1.')}</p>
-        </div>
-      )}
+      {tab === 'phrases' && <PhraseBank saved={saved} user={user} />}
+      {tab === 'structures' && <Structures />}
+      {tab === 'linkers' && <LinkerLadder />}
     </div>
   );
 }

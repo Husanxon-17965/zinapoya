@@ -1,7 +1,9 @@
 // Content checks for the writing word packs, phrase bank and linker ladder.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WRITING_PACKS, PHRASE_BANK, LINKER_LADDER, LINKER_JOBS, LEVELS, REGISTERS } from './data.js';
+import { WRITING_PACKS, LINKER_LADDER, LINKER_JOBS, LEVELS, REGISTERS } from './data.js';
+import { PHRASE_BANK, SECTIONS, phraseCore } from './phrases.js';
+import { STRUCTURES, STRUCTURE_GROUPS, plain } from './structures.js';
 import { getTask } from '../data/index.js';
 
 const words = WRITING_PACKS.flatMap((p) => p.words);
@@ -13,9 +15,10 @@ const inExample = (term, example) =>
     .split(/\s+/)
     .every((part) => example.toLowerCase().includes(part.length > 4 ? part.slice(0, part.length - 1) : part));
 
-test('Phase 1 size: 4 topic packs of 12–16 words', () => {
-  assert.equal(WRITING_PACKS.length, 4);
-  for (const p of WRITING_PACKS) assert.ok(p.words.length >= 12 && p.words.length <= 16, `${p.id}: ${p.words.length}`);
+test('size: 8 topic packs of 18–22 words (160 words)', () => {
+  assert.equal(WRITING_PACKS.length, 8);
+  for (const p of WRITING_PACKS) assert.ok(p.words.length >= 18 && p.words.length <= 22, `${p.id}: ${p.words.length}`);
+  assert.equal(new Set(WRITING_PACKS.map((p) => p.id)).size, WRITING_PACKS.length);
 });
 
 test('every word has all fields, a known level and register, and 2–3 collocations', () => {
@@ -49,7 +52,7 @@ test('each pack links to real tasks of our own (not book tests)', () => {
 });
 
 test('Uzbek text uses ‘ for o‘/g‘ (the font has no ʻ)', () => {
-  const uz = [...words.map((w) => w.uz), ...PHRASE_BANK.map((g) => g.uz), ...LINKER_LADDER.map((l) => l.uz)];
+  const uz = [...words.map((w) => w.uz), ...PHRASE_BANK.map((g) => g.uz), ...LINKER_LADDER.map((l) => l.uz), ...STRUCTURES.map((x) => x.uz), ...STRUCTURE_GROUPS.map((g) => g.uz), ...SECTIONS.map((x) => x.uz)];
   for (const s of uz) {
     assert.ok(!/[ʻʼ`]/.test(s), `wrong apostrophe in: ${s}`);
     assert.ok(!/[og]'/i.test(s), `plain ' after o/g in: ${s}`);
@@ -63,10 +66,12 @@ test('phrase bank: every group has a tip in EN + UZ and well-formed phrases', ()
   for (const g of PHRASE_BANK) {
     assert.ok(g.tip && g.uz && g.job, g.id);
     assert.ok(['1.1', '1.2', '2', 'both'].includes(g.part), g.id);
+    assert.ok(SECTIONS.some((x) => x.id === g.section), `${g.id}: section ${g.section}`);
     assert.ok(g.items.length >= 3, g.id);
     for (const x of g.items) {
       assert.ok(REGISTERS.includes(x.register), `${x.text}: ${x.register}`);
       assert.ok(LEVELS.includes(x.level), `${x.text}: ${x.level}`);
+      assert.ok(x.example.toLowerCase().includes(phraseCore(x.text).toLowerCase()), `example does not use "${x.text}": ${x.example}`);
     }
   }
   // Formal openings/closings must not contain contractions.
@@ -77,4 +82,29 @@ test('linker ladder: B1 → B2 → C1, known jobs, no linker twice', () => {
   assert.deepEqual(LINKER_LADDER.map((l) => l.level), ['B1', 'B2', 'C1']);
   const all = LINKER_LADDER.flatMap((l) => l.items.map(([x, job]) => (assert.ok(LINKER_JOBS[job], `${x}: ${job}`), x)));
   assert.equal(new Set(all).size, all.length);
+});
+
+test('structures: every one has a pattern, use (EN + UZ), bold examples, a real mistake and a fair check', () => {
+  assert.ok(STRUCTURES.length >= 20);
+  assert.equal(new Set(STRUCTURES.map((x) => x.id)).size, STRUCTURES.length);
+  for (const x of STRUCTURES) {
+    assert.ok(STRUCTURE_GROUPS.some((g) => g.id === x.group), `${x.id}: group`);
+    assert.ok(LEVELS.includes(x.level), `${x.id}: level`);
+    assert.ok(x.pattern && x.use && x.uz, x.id);
+    assert.ok(x.examples.length >= 2, `${x.id}: examples`);
+    for (const e of x.examples) {
+      assert.ok(/\*\*[^*]+\*\*/.test(e.text), `${x.id}: no **bold** in ${e.text}`);
+      assert.equal((e.text.match(/\*\*/g) || []).length % 2, 0, `${x.id}: unbalanced ** in ${e.text}`);
+      assert.ok(REGISTERS.includes(e.register), `${x.id}: register`);
+    }
+    assert.notEqual(x.mistake.wrong, x.mistake.right, x.id);
+    const q = x.quiz;
+    assert.ok(q.question.includes('___'), `${x.id}: no blank`);
+    assert.equal(q.options.length, 3, `${x.id}: options`);
+    assert.equal(new Set(q.options).size, 3, `${x.id}: same option twice`);
+    assert.ok(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < 3, `${x.id}: answer`);
+  }
+  // Examples read cleanly once the ** markers are removed.
+  for (const x of STRUCTURES) for (const e of x.examples) assert.ok(!plain(e.text).includes('*'), x.id);
+  for (const g of STRUCTURE_GROUPS) assert.ok(STRUCTURES.some((x) => x.group === g.id), `empty group ${g.id}`);
 });
