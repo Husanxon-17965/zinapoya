@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { WRITING_PACKS, LINKER_LADDER, LINKER_JOBS, LEVELS, REGISTERS } from './data.js';
 import { PHRASE_BANK, SECTIONS, phraseCore } from './phrases.js';
 import { STRUCTURES, STRUCTURE_GROUPS, plain } from './structures.js';
+import { PHRASAL_VERBS, PV_LEVELS } from './phrasalVerbs.js';
+import { IDIOMS, IDIOM_TOPICS } from './idioms.js';
 import { getTask } from '../data/index.js';
 
 const words = WRITING_PACKS.flatMap((p) => p.words);
@@ -107,4 +109,33 @@ test('structures: every one has a pattern, use (EN + UZ), bold examples, a real 
   // Examples read cleanly once the ** markers are removed.
   for (const x of STRUCTURES) for (const e of x.examples) assert.ok(!plain(e.text).includes('*'), x.id);
   for (const g of STRUCTURE_GROUPS) assert.ok(STRUCTURES.some((x) => x.group === g.id), `empty group ${g.id}`);
+});
+
+test('phrasal verbs: every PV has verb, meaning, Uzbek, example, mistake; levels cover B1–C1', () => {
+  assert.ok(PHRASAL_VERBS.length >= 25);
+  const levels = new Set(PV_LEVELS.map((l) => l.level));
+  for (const p of PHRASAL_VERBS) {
+    assert.ok(levels.has(p.level), p.verb + ': level');
+    assert.ok(p.verb && p.meaning && p.uz && p.example, p.verb);
+    assert.notEqual(p.mistake.wrong, p.mistake.right, p.verb + ': mistake');
+    assert.ok(['formal', 'neutral', 'informal'].includes(p.register), p.verb + ': register');
+    assert.equal(typeof p.separable, 'boolean', p.verb + ': separable');
+  }
+  for (const l of PV_LEVELS) assert.ok(PHRASAL_VERBS.some((p) => p.level === l.level), 'empty level ' + l.level);
+  const names = PHRASAL_VERBS.map((p) => p.verb);
+  assert.equal(new Set(names).size, names.length, 'duplicate phrasal verb');
+});
+
+test('idioms: every idiom has text, meaning, Uzbek, example; topics are valid', () => {
+  assert.ok(IDIOMS.length >= 30);
+  const topics = new Set(IDIOM_TOPICS.map((t) => t.id));
+  for (const i of IDIOMS) {
+    assert.ok(topics.has(i.topic), i.idiom + ': topic');
+    assert.ok(i.idiom && i.meaning && i.uz && i.example, i.idiom);
+    assert.ok(['B1', 'B2', 'C1'].includes(i.level), i.idiom + ': level');
+    assert.ok(['formal', 'neutral', 'informal'].includes(i.register), i.idiom + ': register');
+  }
+  for (const t of IDIOM_TOPICS) assert.ok(IDIOMS.some((i) => i.topic === t.id), 'empty topic ' + t.id);
+  const names = IDIOMS.map((i) => i.idiom);
+  assert.equal(new Set(names).size, names.length, 'duplicate idiom');
 });

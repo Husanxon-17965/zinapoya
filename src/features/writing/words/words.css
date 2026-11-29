@@ -1010,6 +1010,175 @@
   margin: 0;
 }
 
+/* ---------- Phrasal verbs ---------- */
+.pv-intro {
+  display: grid;
+  gap: 4px;
+}
+.pv-group {
+  display: grid;
+  gap: 12px;
+}
+.pv-group__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.pv-cards {
+  display: grid;
+  gap: 10px;
+}
+.pv-card {
+  padding: 0;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.pv-card.is-open {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+.pv-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 48px;
+}
+.pv-card__verb {
+  flex: 1;
+  font-size: 1.05rem;
+}
+.pv-card__tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pv-sep {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pv-card__arrow {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.pv-card__body {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+  animation: ww-in 0.15s ease-out;
+}
+.pv-card__meaning {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+.pv-card__example {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+/* ---------- Idioms ---------- */
+.id-intro {
+  display: grid;
+  gap: 4px;
+}
+.id-group {
+  display: grid;
+  gap: 12px;
+}
+.id-group__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.id-cards {
+  display: grid;
+  gap: 10px;
+}
+.id-card {
+  padding: 0;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.id-card.is-open {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+.id-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 48px;
+}
+.id-card__idiom {
+  flex: 1;
+  font-size: 1.05rem;
+}
+.id-card__tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.id-card__arrow {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.id-card__body {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+  animation: ww-in 0.15s ease-out;
+}
+.id-card__meaning {
+  margin: 0;
+  color: var(--muted);
+  font-style: italic;
+}
+.id-card__example {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--bg);
+  line-height: 1.5;
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
   .ww-banner,

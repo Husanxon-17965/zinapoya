@@ -10,11 +10,15 @@ import { UzToggle, useUz } from '../components/useUz.jsx';
 import { WRITING_PACKS, LINKER_LADDER, LEVELS } from './data.js';
 import { PHRASE_BANK } from './phrases.js';
 import { STRUCTURES } from './structures.js';
+import { PHRASAL_VERBS } from './phrasalVerbs.js';
+import { IDIOMS } from './idioms.js';
 import { KNOWN_KEY, knownId, useStoredMap } from './useStored.js';
 import { Badge } from './bits.jsx';
 import PhraseBank from './PhraseBank.jsx';
 import Structures from './Structures.jsx';
 import LinkerLadder from './LinkerLadder.jsx';
+import PhrasalVerbs from './PhrasalVerbs.jsx';
+import Idioms from './Idioms.jsx';
 import '../writing.css';
 import './words.css';
 
@@ -24,12 +28,16 @@ const COUNTS = {
   phrases: PHRASE_BANK.reduce((n, g) => n + g.items.length, 0),
   structures: STRUCTURES.length,
   linkers: LINKER_LADDER.reduce((n, l) => n + l.items.length, 0),
+  phrasal: PHRASAL_VERBS.length,
+  idioms: IDIOMS.length,
 };
 const TABS = [
   ['packs', '🗂️', 'Topic packs', 'words'],
   ['phrases', '🧩', 'Phrase bank', 'phrases'],
   ['structures', '🏗️', 'Structures', 'structures'],
   ['linkers', '🪜', 'Linker ladder', 'linkers'],
+  ['phrasal', '🔀', 'Phrasal verbs', 'phrasal'],
+  ['idioms', '🎭', 'Idioms', 'idioms'],
 ];
 
 /** The same word for everyone all day, a new one tomorrow. */
@@ -161,6 +169,8 @@ export default function WordsHome() {
       {tab === 'phrases' && <PhraseBank saved={saved} user={user} />}
       {tab === 'structures' && <Structures />}
       {tab === 'linkers' && <LinkerLadder />}
+      {tab === 'phrasal' && <PhrasalVerbs />}
+      {tab === 'idioms' && <Idioms />}
     </div>
   );
 }
