@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ownItems, spanOf, findWords, showFix } from './ownMistakes.js';
+import { ownItems, spanOf, findWords, showFix, withFixes } from './ownMistakes.js';
+
+test('Fix the Mistake: earlier fixes are written into the sentence', () => {
+  const s = 'Hi Sam, i can not come.';
+  const fixes = [{ start: 8, end: 9, text: 'I' }];
+  assert.equal(withFixes(s, 0, s.length, fixes), 'Hi Sam, I can not come.');
+  // The part before "can not" (being fixed now) shows the earlier fix.
+  assert.equal(withFixes(s, 0, 10, fixes), 'Hi Sam, I ');
+  assert.equal(withFixes(s, 17, s.length, fixes), ' come.');
+});
 
 const S = 'I can not wait three weeks without phone because it is broke.';
 const row = (id, original, suggestion, extra = {}) => ({ id, sentence: S, type: 'grammar', original, suggestion, explain: 'x', ...extra });

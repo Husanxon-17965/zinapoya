@@ -315,6 +315,47 @@
   text-decoration: line-through;
   opacity: 0.6;
 }
+/* A mistake already fixed: one green chip with the correction (amber when the first answer was wrong). */
+.wg-token.is-fixed {
+  display: inline-flex;
+  align-items: center;
+  border-color: var(--good);
+  background: var(--tint-good);
+  color: var(--ink-good);
+  font-weight: 800;
+  cursor: default;
+  animation: wg-in 0.25s ease;
+}
+.wg-token.is-fixed-late {
+  border-color: var(--ink-warn);
+  background: var(--tint-amber);
+  color: var(--ink-warn);
+}
+/* One dot per mistake in a sentence with several */
+.fx-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: -4px;
+}
+.fx-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--card);
+}
+.fx-dots .is-now {
+  border-color: var(--gc);
+}
+.fx-dots .is-ok {
+  border-color: var(--good);
+  background: var(--good);
+}
+.fx-dots .is-late {
+  border-color: var(--ink-warn);
+  background: var(--ink-warn);
+}
 .wg-mine--center {
   justify-self: center;
 }

@@ -48,6 +48,21 @@ export function ownItems(rows) {
 /** [start, end] of the wrong text inside its sentence (whole words; our own sentences always have it). */
 export const spanOf = (sentence, wrong) => findWords(sentence, wrong) || [-1, -1];
 
+/**
+ * The part [from, to) of `sentence` with the fixes made so far written in:
+ * fixes = [{ start, end, text }], each inside or outside the part (never half in).
+ */
+export function withFixes(sentence, from, to, fixes) {
+  let out = '';
+  let at = from;
+  for (const f of [...fixes].sort((a, b) => a.start - b.start)) {
+    if (f.start < from || f.end > to) continue;
+    out += sentence.slice(at, f.start) + f.text;
+    at = f.end;
+  }
+  return out + sentence.slice(at, to);
+}
+
 /** The sentence with the fix shown in brackets, e.g. "[i → I] think…", at the right place. */
 export function showFix(sentence, wrong, right) {
   const [s, e] = spanOf(sentence, wrong);
