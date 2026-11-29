@@ -63,6 +63,8 @@ export default {
   'This week’s top 3': 'Bu haftaning eng yaxshi 3 talik',
   'This week’s top 3. Open the full leaderboard.': 'Bu haftaning eng yaxshi 3 talik. To‘liq reytingni ochish.',
   'See top 10': 'Top 10 ni ko‘rish',
+  'See leaderboard': 'Reytingni ko‘rish',
+  'This week’s full ranking': 'Bu haftaning to‘liq reytingi',
   'Resets every Monday': 'Har dushanba yangilanadi',
   'The leaderboard is not available right now.': 'Reyting hozircha mavjud emas.',
   'No points yet this week. Be the first!': 'Bu hafta hali ball yo‘q. Birinchi bo‘ling!',

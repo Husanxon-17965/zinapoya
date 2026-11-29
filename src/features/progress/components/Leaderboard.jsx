@@ -23,22 +23,25 @@ export function useLeaderboard() {
 
 export default function Leaderboard() {
   const { rows, error, me } = useLeaderboard();
+  const { profile } = useApp();
   const t = useT();
+  const isTeacher = profile?.role === 'teacher';
+  const visible = rows ? rows.filter((r) => r.points > 0) : [];
+  const display = isTeacher ? visible : visible.slice(0, 3);
+  const meShown = display.some((r) => r.is_me);
 
   return (
     <div className="card leaderboard" id="leaderboard">
       <div className="leaderboard__head">
-        <h3>🏆 {t('This week’s top 10')}</h3>
+        <h3>🏆 {isTeacher ? t('This week’s full ranking') : t('This week’s top 3')}</h3>
         <small className="muted">{t('Resets every Monday')}</small>
       </div>
       {error && <p className="muted">{t('The leaderboard is not available right now.')}</p>}
       {!rows && !error && <div className="spinner" />}
-      {rows && rows.filter((r) => r.points > 0).length === 0 && <p className="muted">{t('No points yet this week. Be the first!')}</p>}
-      {rows && (
+      {rows && display.length === 0 && <p className="muted">{t('No points yet this week. Be the first!')}</p>}
+      {display.length > 0 && (
         <ol className="leaderboard__list">
-          {rows
-            .filter((r) => r.points > 0)
-            .map((r, i) => (
+          {display.map((r, i) => (
               <li key={`${r.rank}-${r.name}-${i}`} className={r.is_me ? 'leaderboard__me' : ''}>
                 <span className="leaderboard__rank">{MEDALS[r.rank - 1] || `#${r.rank}`}</span>
                 <Avatar name={r.name} url={r.avatar_url} size={34} />
@@ -50,6 +53,9 @@ export default function Leaderboard() {
               </li>
             ))}
         </ol>
+      )}
+      {!isTeacher && me && !meShown && me.points > 0 && (
+        <p className="leaderboard__you">{t('You are #{rank} with {n} pts. Keep going!', { rank: me.rank, n: me.points })}</p>
       )}
       {me && me.points === 0 && <p className="leaderboard__you">{t('You have 0 points this week. Answer one question to get on the board!')}</p>}
       <p className="muted small">
@@ -90,7 +96,7 @@ export function TopThree({ board }) {
         </p>
       )}
       <Link to="/progress#leaderboard" className="side-card__link">
-        {t('See top 10')} →
+        {t('See leaderboard')} →
       </Link>
     </section>
   );

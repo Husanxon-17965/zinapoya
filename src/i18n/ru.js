@@ -63,6 +63,8 @@ export default {
   'This week’s top 3': 'Топ-3 недели',
   'This week’s top 3. Open the full leaderboard.': 'Топ-3 недели. Открыть полный рейтинг.',
   'See top 10': 'Смотреть топ-10',
+  'See leaderboard': 'Смотреть рейтинг',
+  'This week’s full ranking': 'Полный рейтинг недели',
   'Resets every Monday': 'Обновляется каждый понедельник',
   'The leaderboard is not available right now.': 'Рейтинг сейчас недоступен.',
   'No points yet this week. Be the first!': 'На этой неделе ещё нет очков. Будьте первым!',

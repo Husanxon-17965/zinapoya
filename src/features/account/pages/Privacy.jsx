@@ -47,7 +47,7 @@ export default function Privacy({ inApp = false }) {
           <li>You.</li>
           <li>Your teacher, who can see your answers, recordings, scores and your “About you” answers to help you improve.</li>
           <li>
-            Other students only see your name, photo and weekly points if you are in this week’s top 10 on the leaderboard. They never see your
+            Other students only see your name, photo and weekly points if you are in this week’s top 3 on the leaderboard. They never see your
             answers or recordings.
           </li>
         </ul>
