@@ -11,6 +11,7 @@ import { useUz } from '../components/useUz.jsx';
 import { typeName } from '../components/MarkedText.jsx';
 import { FIXES } from './data.js';
 import { ownItems, spanOf } from './ownMistakes.js';
+import FixDemo from './FixDemo.jsx';
 import { GameEnd, GameIntro, Hud, comboPoints, starsFor } from './GameFrame.jsx';
 
 const GAME = 'w-fix';
@@ -147,9 +148,9 @@ export default function FixTheMistake() {
         skill="Grammar and accuracy"
         color={COLOR}
         onStart={begin}
+        demo={<FixDemo />}
         rules={[
           'Tap the wrong word. Our sentences have one mistake; yours (📒) may have more, and any of them counts.',
-          'Then choose the correct version.',
           'Your own mistakes from your writing checks come first (📒). Fix one perfectly and it is marked as learned.',
           '8 sentences. Find it on the first tap for extra points!',
         ]}

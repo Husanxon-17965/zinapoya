@@ -7,7 +7,8 @@ import { useUz, UzToggle } from '../components/useUz.jsx';
 import '../writing.css';
 import './games.css';
 
-export function GameIntro({ emoji, title, skill, rules, onStart, children, color }) {
+/** `demo`: an optional animated example shown above the rules. */
+export function GameIntro({ emoji, title, skill, rules, onStart, children, color, demo }) {
   const t = useT();
   return (
     <div className="wg-page">
@@ -20,6 +21,7 @@ export function GameIntro({ emoji, title, skill, rules, onStart, children, color
         </span>
         <small className="wg-intro__skill">✍️ {t('Writing')} · {t(skill)}</small>
         <h1>{title}</h1>
+        {demo}
         <ol className="wg-intro__rules">
           {rules.map((r) => (
             <li key={r}>{t(r)}</li>
