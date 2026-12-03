@@ -950,4 +950,15 @@ export default {
   'score out of 75': 'балл из 75',
   'A friendly email, a formal email and an online post, checked with the official criteria.': 'Письмо другу, официальное письмо и онлайн-пост — проверка по официальным критериям.',
   'Open': 'Открыть',
+
+  // December 2026 redesign
+  "Practice": "Практика",
+  "Quick sessions": "Быстрые занятия",
+  "Your numbers": "Ваши показатели",
+  "Your next step": "Ваш следующий шаг",
+  "Start practice": "Начать практику",
+  "This week": "На этой неделе",
+  "More ways to practise": "Другие способы практики",
+  "Scores by part, your history and recordings.": "Баллы по частям, история и записи.",
+  "All my answers": "Все мои ответы",
 };

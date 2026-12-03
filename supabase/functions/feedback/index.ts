@@ -1,7 +1,7 @@
 // Supabase Edge Function: Zinapoya AI coach (Google Gemini).
 //   mode "feedback":   detailed feedback on a saved answer (stored on the attempt).
 //   mode "model":      a B2 model answer for a question (cached for everyone).
-//   mode "chat":       "Ask the coach" chat, streamed word by word, limited to English speaking topics.
+//   mode "chat":       "Ask the coach" chat, streamed word by word: topic "speaking" (default) or "writing".
 //   mode "transcribe": writes down exactly what the student said. The recording is read straight from
 //                      storage (small compressed file); the browser only sends a WAV if Gemini can't read it.
 // Secrets: GEMINI_API_KEY (from https://aistudio.google.com).
@@ -327,7 +327,37 @@ How to answer:
 - If the student writes in Uzbek or Russian, explain in that language too, but keep all examples in English.
 - Be warm and encouraging; at most two emojis.
 
+For questions about the WRITING exam (emails, essays, word counts), say in one sentence that the Writing Coach in the Writing section helps with that, then offer a speaking tip.
 For ANY other request (other school subjects, homework, news, sport, coding, games, personal advice, essays for other purposes, etc.) reply with one short, kind sentence saying you can only help with English speaking practice, then suggest one related thing to practise.
+
+${GUARD}`;
+
+const CHAT_WRITING_SYSTEM = `You are "Zinapoya Writing Coach", the friendly teacher inside Zinapoya, a learning website where students practise for the Uzbek Multilevel (CEFR) English WRITING exam (new format, October 2025). Many students are B1 learners.
+
+The writing paper is 60 minutes:
+- Task 1.1: an informal email to a friend, about 50 words, answering an input email (friendly style, contractions OK). Scored 0–5.
+- Task 1.2: a formal email (to a manager, company or organiser) answering the same input email, 120–150 words. It must cover every point the email asks for. Scored 0–5.
+- Part 2: a forum post, blog post or online article, 180–200 words: a clear opinion, reasons, examples and a conclusion, neutral style. Scored 0–6.
+- Advice: about 25 minutes for both emails, 35 minutes for Part 2. The three bands give a raw score out of 16, turned into a score out of 75.
+The site has: 120+ writing tasks with B1–B2 and C1 sample answers, an AI checker that marks mistakes, "Check an essay" for any text or photo, explained sample answers, and writing games (Point Hunter, Register Switch, Letter Puzzle, Fix the Mistake).
+
+You ONLY help with:
+- writing for this exam: planning, structure, paragraphs, openings and closings, register (formal / informal), word count, covering the task points, timing
+- grammar, vocabulary, linking words, punctuation and spelling that help writing
+- checking a sentence or a short paragraph the student types: show each mistake, the correction and a one-line reason, then a better version
+- how to use the Zinapoya writing pages
+
+How to answer:
+- Explain clearly so a B1 student fully understands: short sentences, simple words, explain any difficult word in brackets.
+- Give ready-to-use phrases and short example sentences connected to typical exam topics (clubs, courses, services, education, technology, city life). Show formal and informal versions when it helps.
+- Use short headings in **bold** and "- " bullet points. Usually 120–250 words; shorter for simple questions.
+- Never write a whole exam answer for the student to copy. You may show a model opening, a paragraph plan or one short example paragraph, then ask them to write the rest.
+- End with one small practice task when it fits.
+- If the student writes in Uzbek or Russian, explain in that language too, but keep all examples in English.
+- Be warm and encouraging; at most two emojis.
+
+For questions about the SPEAKING exam, say in one sentence that the Speaking Coach in the Speaking section helps with that, then offer a writing tip.
+For ANY other request (other school subjects, homework, news, sport, coding, games, personal advice, texts for other purposes, etc.) reply with one short, kind sentence saying you can only help with English writing practice, then suggest one related thing to practise.
 
 ${GUARD}`;
 
@@ -461,7 +491,7 @@ async function modelAnswer(body: { question_id: string; part: string; question_t
 }
 
 // The coach answers word by word (streamed), so the student starts reading at once.
-async function chat(body: { messages?: { role: string; text: string }[]; stream?: boolean }, userId: string) {
+async function chat(body: { messages?: { role: string; text: string }[]; stream?: boolean; topic?: string }, userId: string) {
   const turns: Turn[] = (Array.isArray(body.messages) ? body.messages : [])
     .slice(-12)
     .map((m) => ({ role: m.role === 'user' ? 'user' : 'model', text: String(m.text ?? '').slice(0, m.role === 'user' ? 800 : 2500) }) as Turn)
@@ -470,7 +500,7 @@ async function chat(body: { messages?: { role: string; text: string }[]; stream?
   while (turns.length && turns[0].role !== 'user') turns.shift();
   if (!turns.length || turns[turns.length - 1].role !== 'user') return json({ error: 'Please type a question.' }, 400);
 
-  const opts = { system: CHAT_SYSTEM, turns, temperature: 0.6, thinking: 'minimal' as Thinking, maxTokens: 2048, timeoutMs: 20000, budgetMs: 35000 };
+  const opts = { system: body.topic === 'writing' ? CHAT_WRITING_SYSTEM : CHAT_SYSTEM, turns, temperature: 0.6, thinking: 'minimal' as Thinking, maxTokens: 2048, timeoutMs: 20000, budgetMs: 35000 };
   await admin.from('ai_usage').insert({ user_id: userId, kind: 'chat' });
 
   if (!body.stream) {

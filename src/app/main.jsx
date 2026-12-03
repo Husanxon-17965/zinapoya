@@ -7,6 +7,7 @@ import '../styles/base.css';
 import '../styles/games.css';
 import '../styles/theme.css';
 import '../styles/areas.css';
+import '../styles/system.css';
 import { applyTheme } from '../shared/lib/theme.js';
 import { registerServiceWorker } from '../shared/lib/pwa.js';
 import { getLang, loadLang } from '../i18n/index.js';

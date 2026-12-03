@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useT } from '../../../i18n/index.js';
 import { useUz } from './useUz.jsx';
+import { kindOf } from './kinds.js';
 
-// Colours (plan 6.5): red = blocks meaning · orange = noticeable · yellow = small slip ·
-// blue = better word idea · green underline = strength.
+// Three colours, like a teacher's pens: RED = a mistake (with the correction; a small slip is a lighter red),
+// YELLOW = a weak or repeated word with better ideas, GREEN = something done well.
 export const SEVERITY = {
   blocks_meaning: { cls: 'w-mark--red', label: 'Blocks meaning' },
-  noticeable: { cls: 'w-mark--orange', label: 'Mistake' },
-  small: { cls: 'w-mark--yellow', label: 'Small slip' },
+  noticeable: { cls: 'w-mark--red', label: 'Mistake' },
+  small: { cls: 'w-mark--red w-mark--light', label: 'Small slip' },
 };
 
 const TYPE_NAMES = {
@@ -24,13 +25,17 @@ export function buildMarks(result) {
   ].sort((a, b) => a.start - b.start);
   const overlaps = (s, e) => marks.some((m) => s < m.end && e > m.start);
   for (const s of result.strengths || []) {
-    if (s.start != null && !overlaps(s.start, s.end)) marks.push({ ...s, kind: 'strength' });
+    // kind2 = what the strength is about (vocabulary, structure, linking…); older results have none.
+    if (s.start != null && !overlaps(s.start, s.end)) marks.push({ ...s, kind2: s.kind, kind: 'strength' });
   }
   return marks.sort((a, b) => a.start - b.start);
 }
 
-/** The student's text with tappable coloured marks. `selected` = index into `marks`. */
-export default function MarkedText({ text, marks, selected, onSelect }) {
+/** Which marks a filter chip shows: 'all' | 'error' | 'better' | 'strength'. */
+export const markVisible = (m, show) => show === 'all' || m.kind === show;
+
+/** The student's text with tappable coloured marks. `selected` = index into `marks`; `show` hides other kinds. */
+export default function MarkedText({ text, marks, selected, onSelect, show = 'all' }) {
   const t = useT();
   const parts = useMemo(() => {
     const out = [];
@@ -48,10 +53,10 @@ export default function MarkedText({ text, marks, selected, onSelect }) {
   return (
     <div className="w-marked" aria-label={t('Your text with marks')}>
       {parts.map((p, k) => {
-        if (!p.mark) return <span key={k}>{p.text}</span>;
+        if (!p.mark || !markVisible(p.mark, show)) return <span key={k}>{p.text}</span>;
         const m = p.mark;
-        const cls = m.kind === 'error' ? SEVERITY[m.severity]?.cls : m.kind === 'better' ? 'w-mark--blue' : 'w-mark--green';
-        const label = m.kind === 'error' ? `${t(SEVERITY[m.severity]?.label)}: ${m.original} → ${m.suggestion}` : m.kind === 'better' ? t('Better word idea') : t('Strength');
+        const cls = m.kind === 'error' ? SEVERITY[m.severity]?.cls : m.kind === 'better' ? 'w-mark--weak' : 'w-mark--green';
+        const label = m.kind === 'error' ? `${t(SEVERITY[m.severity]?.label)}: ${m.original} → ${m.suggestion}` : m.kind === 'better' ? t('Weak word: try these') : t('Strength');
         return (
           <button
             key={k}
@@ -78,7 +83,8 @@ export function MarkSheet({ marks, selected, onSelect, onClose }) {
     ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [selected]);
   if (!m) return null;
-  const errorIdx = marks.map((x, i) => (x.kind === 'error' ? i : -1)).filter((i) => i >= 0);
+  // Previous / Next walk through marks of the same kind as the open one (mistakes, ideas or strengths).
+  const errorIdx = marks.map((x, i) => (x.kind === m?.kind ? i : -1)).filter((i) => i >= 0);
   const pos = errorIdx.indexOf(selected);
   const next = errorIdx.find((i) => i > selected);
   const prev = [...errorIdx].reverse().find((i) => i < selected);
@@ -101,18 +107,19 @@ export function MarkSheet({ marks, selected, onSelect, onClose }) {
       )}
       {m.kind === 'better' && (
         <>
-          <small className="w-sheet__kind w-mark--blue">
-            {t('Better word idea')} · {m.level}
+          <small className="w-sheet__kind w-mark--weak">
+            {t('Weak word: try these')} · {m.level}
           </small>
           <p className="w-sheet__fix">
             “{m.original}” <span aria-hidden="true">→</span> <strong>{m.ideas.join(' / ')}</strong>
           </p>
+          {(m.why || m.why_uz) && <p>{uz ? m.why_uz || m.why : m.why}</p>}
           <p className="muted small">{t('Not a mistake — a way to sound more advanced.')}</p>
         </>
       )}
       {m.kind === 'strength' && (
         <>
-          <small className="w-sheet__kind w-mark--green">💪 {t('Strength')}</small>
+          <small className="w-sheet__kind w-mark--green">✓ {t(kindOf(m.kind2).label)}</small>
           <p className="w-sheet__fix">“{m.quote}”</p>
           <p>{uz ? m.why_uz || m.why : m.why}</p>
         </>
@@ -122,7 +129,7 @@ export function MarkSheet({ marks, selected, onSelect, onClose }) {
           ← {t('Previous')}
         </button>
         <button type="button" className="btn btn--small" disabled={next === undefined} onClick={() => onSelect(next)}>
-          {t('Next mistake')} →
+          {m.kind === 'error' ? t('Next mistake') : t('Next')} →
         </button>
       </div>
     </div>

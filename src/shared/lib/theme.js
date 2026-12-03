@@ -27,7 +27,7 @@ export const motionOn = () => read('su_motion', 'on') === 'on' && !window.matchM
 export function applyTheme() {
   document.documentElement.dataset.theme = resolvedTheme();
   document.documentElement.dataset.motion = motionOn() ? 'on' : 'off';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme() === 'dark' ? '#0b0c1d' : '#4f46e5');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme() === 'dark' ? '#0c0f1d' : '#f4f6fb');
   listeners.forEach((cb) => cb());
 }
 

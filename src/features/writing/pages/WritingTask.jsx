@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { api } from '../../../shared/lib/api.js';
 import { useApp } from '../../../app/state.jsx';
 import { useT } from '../../../i18n/index.js';
-import { getTask, nextTask, taskForServer } from '../data/index.js';
+import { nextTask, taskForServer, useTask } from '../data/index.js';
 import { PARTS, countWords } from '../rules.js';
 import { precheck } from '../precheck.js';
 import TaskCard from '../components/TaskCard.jsx';
@@ -11,6 +11,11 @@ import WordBar from '../components/WordBar.jsx';
 import Checklist from '../components/Checklist.jsx';
 import { useUz, UzToggle } from '../components/useUz.jsx';
 import SampleAnswer from '../components/SampleAnswer.jsx';
+import SamplePair from '../components/SamplePair.jsx';
+import { PageLoading } from '../../../app/App.jsx';
+import Icon from '../../../shared/components/Icon.jsx';
+import { MistakesBox, RecentAnswers, refreshHistory, useWritingHistory } from '../components/Rails.jsx';
+import '../writing-ui.css';
 import { readDone } from '../lib/done.js';
 import '../writing.css';
 
@@ -28,21 +33,51 @@ const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export default function WritingTask() {
   const { part, id } = useParams();
-  if (id === 'random') {
-    const pick = nextTask(part, readDone(part));
-    return <Navigate to={pick ? `/writing/${part}/${pick.id}` : '/writing'} replace />;
-  }
+  if (id === 'random') return <RandomTask part={part} />;
   // A new key per task resets the editor when the student moves to another task.
-  return <TaskScreen key={`${part}-${id}`} part={part} id={id} />;
+  return <TaskLoader key={`${part}-${id}`} part={part} id={id} />;
 }
 
-function TaskScreen({ part, id }) {
+// Picks a task the student has not done yet (the list of ids comes from the database).
+function RandomTask({ part }) {
+  const [to, setTo] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    nextTask(part, readDone(part)).then((pick) => alive && setTo(pick ? `/writing/${part}/${pick.id}` : '/writing'));
+    return () => {
+      alive = false;
+    };
+  }, [part]);
+  return to ? <Navigate to={to} replace /> : <PageLoading />;
+}
+
+// Tasks from the big bank arrive a moment later (fetched once); show a spinner meanwhile.
+function TaskLoader({ part, id }) {
+  const t = useT();
+  const { task, loading, error } = useTask(part, id);
+  if (loading) return <PageLoading />;
+  if (error)
+    return (
+      <div className="w-page">
+        <div className="card">
+          <p>{t('This task could not load. Check your internet and try again.')}</p>
+          <Link className="btn" to="/writing">
+            {t('Back to Writing')}
+          </Link>
+        </div>
+      </div>
+    );
+  if (!task) return <Navigate to="/writing" replace />;
+  return <TaskScreen part={part} id={id} task={task} />;
+}
+
+function TaskScreen({ part, id, task }) {
   const t = useT();
   const navigate = useNavigate();
   const { state, pathname } = useLocation();
   const { user } = useApp();
   const [uz] = useUz();
-  const task = useMemo(() => getTask(part, id), [part, id]);
+  const history = useWritingHistory(user);
   const [text, setText] = useState(() => state?.text ?? readDraft(part, id));
   const [startedAt, setStartedAt] = useState(null);
   const [now, setNow] = useState(Date.now());
@@ -83,7 +118,6 @@ function TaskScreen({ part, id }) {
     return () => clearInterval(s);
   }, [checking]);
 
-  if (!task) return <Navigate to="/writing" replace />;
   const p = PARTS[part];
   const elapsed = startedAt ? Math.round((now - startedAt) / 1000) : 0;
   const overTime = elapsed > p.minutes * 60;
@@ -104,6 +138,7 @@ function TaskScreen({ part, id }) {
       } catch {
         /* ignore */
       }
+      refreshHistory();
       navigate(`/writing/result/${attempt.id || 'unsaved'}`, { state: { attempt } });
     } catch (e) {
       setError(e.message || t('Something went wrong. Please try again.'));
@@ -111,83 +146,102 @@ function TaskScreen({ part, id }) {
     }
   }
 
+  const hints = pre.hints.length > 0 && (
+    <ul className="w-hints wx-livehints" aria-live="polite">
+      {pre.hints.map((h) => (
+        <li key={h.id} className={`w-hint w-hint--${h.tone}`}>
+          {uz ? h.text_uz : h.text}
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="w-page w-taskpage">
-      <nav className="w-crumbs">
-        <Link to="/writing">✍️ {t('Writing')}</Link> <span aria-hidden="true">›</span> <span>{t(p.name)}</span>
-      </nav>
+    <div className="wx-taskpage">
+      {/* Left (wide screens): your recent answers, this task first. */}
+      <aside className="wx-rail wx-rail--left" aria-label={t('Your recent answers')}>
+        {user && <RecentAnswers attempts={history.attempts} taskId={task.id} />}
+        <UzToggle />
+      </aside>
 
-      <div className="w-taskpage__grid">
-        <div className="w-taskpage__side">
-          <TaskCard task={task} />
-          <Checklist task={task} />
-          <UzToggle />
-        </div>
+      {/* Centre: the question and the editor, like the exam paper. */}
+      <div className="wx-taskpage__main">
+        <nav className="w-crumbs">
+          <Link to="/writing">{t('Writing')}</Link> <span aria-hidden="true">›</span> <span>{t(p.name)}</span>
+        </nav>
+        <TaskCard task={task} />
 
-        <div className="w-taskpage__main">
-          <section className="card w-editor">
-            <div className="w-editor__top">
-              <h2 className="w-section-title">{t('Your answer')}</h2>
-              <span className={`w-timer ${overTime ? 'is-over' : ''}`} title={t('Suggested time: {n} minutes', { n: p.minutes })}>
-                ⏱️ {fmt(elapsed)} <span className="muted">/ {p.minutes}:00</span>
-              </span>
-            </div>
-            <textarea
-              className="w-editor__area"
-              value={text}
-              onChange={onChange}
-              disabled={checking}
-              spellCheck={false}
-              autoCorrect="off"
-              autoCapitalize="sentences"
-              rows={part === '1.1' ? 9 : part === '1.2' ? 14 : 18}
-              placeholder={part === '1.1' ? 'Hi …,\n\n…\n\nTake care,\n…' : part === '1.2' ? 'Dear …,\n\nI am writing to …\n\nYours faithfully,\n…' : t('Start with your opinion, then give reasons and examples…')}
-              aria-label={t('Your answer')}
-            />
-            <WordBar part={part} words={words} paragraphs={pre.paragraphs} />
+        <section className="card w-editor wx-editor">
+          <div className="w-editor__top">
+            <h2 className="wx-h2">
+              <Icon name="pen" /> {t('Your answer')}
+            </h2>
+            <span className={`w-timer ${overTime ? 'is-over' : ''}`} title={t('Suggested time: {n} minutes', { n: p.minutes })}>
+              <Icon name="clock" /> {fmt(elapsed)} <span className="muted">/ {p.minutes}:00</span>
+            </span>
+          </div>
+          <textarea
+            className="w-editor__area"
+            value={text}
+            onChange={onChange}
+            disabled={checking}
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="sentences"
+            rows={part === '1.1' ? 9 : part === '1.2' ? 14 : 18}
+            placeholder={part === '1.1' ? 'Hi …,\n\n…\n\nTake care,\n…' : part === '1.2' ? 'Dear …,\n\nI am writing to …\n\nYours faithfully,\n…' : t('Start with your opinion, then give reasons and examples…')}
+            aria-label={t('Your answer')}
+          />
+          <WordBar part={part} words={words} paragraphs={pre.paragraphs} />
 
-            {pre.hints.length > 0 && (
-              <ul className="w-hints" aria-live="polite">
-                {pre.hints.map((h) => (
-                  <li key={h.id} className={`w-hint w-hint--${h.tone}`}>
-                    {h.tone === 'warn' ? '⚠️' : '💡'} {uz ? h.text_uz : h.text}
-                  </li>
-                ))}
-              </ul>
-            )}
+          {/* Narrow screens: the live tips sit under the editor. */}
+          <div className="wx-only-narrow">{hints}</div>
 
-            {error && <p className="w-error">{error}</p>}
+          {error && <p className="w-error">{error}</p>}
 
-            {checking ? (
-              <div className="w-checking" role="status">
-                <div className="spinner" />
-                <div>
-                  <strong>{t(STEPS[step])}</strong>
-                  <small className="muted">{t('This usually takes 15–30 seconds.')}</small>
-                </div>
+          {checking ? (
+            <div className="w-checking" role="status">
+              <div className="spinner" />
+              <div>
+                <strong>{t(STEPS[step])}</strong>
+                <small className="muted">{t('This usually takes 15–30 seconds.')}</small>
               </div>
-            ) : user ? (
-              <button type="button" className="btn btn--big w-editor__check" onClick={check} disabled={words < 5}>
-                ✅ {t('Check my writing')}
-              </button>
-            ) : (
-              // Guests can write; checking needs a free account. The draft stays on this device meanwhile.
-              <Link className="btn btn--big w-editor__check" to={`/signup?next=${encodeURIComponent(pathname)}`}>
-                🔐 {t('Create a free account to check it')}
-              </Link>
-            )}
-            <p className="muted small w-editor__note">💾 {t('Your text is saved on this device while you write.')}</p>
-          </section>
-
-          {task.sample && <SampleAnswer task={task} hideFirst />}
-
-          {task.other && (
-            <Link className="w-other" to={`/writing/${task.other}/${task.id}`}>
-              {task.other === '1.2' ? t('Same email, formal letter: Task 1.2 →') : t('Same email, letter to a friend: Task 1.1 →')}
+            </div>
+          ) : user ? (
+            <button type="button" className="btn btn--big w-editor__check" onClick={check} disabled={words < 5}>
+              <Icon name="check" /> {t('Check my writing')}
+            </button>
+          ) : (
+            // Guests can write; checking needs a free account. The draft stays on this device meanwhile.
+            <Link className="btn btn--big w-editor__check" to={`/signup?next=${encodeURIComponent(pathname)}`}>
+              {t('Create a free account to check it')}
             </Link>
           )}
-        </div>
+          <p className="muted small w-editor__note">{t('Your text is saved on this device while you write.')}</p>
+        </section>
+
+        {task.sample && <SampleAnswer task={task} hideFirst />}
+        {task.samples && <SamplePair task={task} hideFirst />}
+
+        {task.other && (
+          <Link className="w-other" to={`/writing/${task.other}/${task.id}`}>
+            {task.other === '1.2' ? t('Same email, formal letter: Task 1.2 →') : t('Same email, letter to a friend: Task 1.1 →')}
+          </Link>
+        )}
       </div>
+
+      {/* Right: mistakes & feedback while writing — live tips, the task checklist, your usual mistakes. */}
+      <aside className="wx-taskpage__side" aria-label={t('Mistakes & feedback')}>
+        <section className="wx-box wx-box--feedback">
+          <h3 className="wx-box__title">
+            <Icon name="spark" /> {t('Mistakes & feedback')}
+          </h3>
+          <div className="wx-only-wide">{hints || <p className="muted small wx-box__empty">{t('Tips appear here while you write: length, paragraphs, greeting, style.')}</p>}</div>
+          <p className="muted small wx-box__empty">{t('Press “Check my writing” to get every mistake marked, better words and an estimated score.')}</p>
+        </section>
+        <Checklist task={task} />
+        {user && <MistakesBox mistakes={history.mistakes} compact />}
+      </aside>
     </div>
   );
 }

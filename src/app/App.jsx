@@ -46,6 +46,8 @@ const TeacherStudent = page(() => import('../features/teacher/pages/Teacher.jsx'
 const WritingHome = page(() => import('../features/writing/pages/WritingHome.jsx'));
 const WritingTask = page(() => import('../features/writing/pages/WritingTask.jsx'));
 const WritingResult = page(() => import('../features/writing/pages/WritingResult.jsx'));
+const WritingCheck = page(() => import('../features/writing/pages/WritingCheck.jsx'));
+const WritingSamples = page(() => import('../features/writing/pages/WritingSamples.jsx'));
 const WritingGames = page(() => import('../features/writing/games/WritingGames.jsx'));
 const CefrHub = page(() => import('../features/home/pages/CefrHub.jsx'));
 const PointHunter = page(() => import('../features/writing/games/PointHunter.jsx'));
@@ -178,6 +180,9 @@ function Screens() {
           <Route path="/mock" element={<Gate feature="cefr.mock"><MockExam /></Gate>} />
           <Route path="/workout" element={<Gate feature="cefr.speaking"><Workout /></Gate>} />
           <Route path="/writing" element={<WritingHome />} />
+          <Route path="/writing/check" element={<WritingCheck />} />
+          <Route path="/writing/samples" element={<WritingSamples />} />
+          <Route path="/writing/samples/:part/:id" element={<WritingSamples />} />
           <Route path="/writing/games" element={<WritingGames />} />
           <Route path="/writing/games/point-hunter" element={<PointHunter />} />
           <Route path="/writing/games/register-switch" element={<RegisterSwitch />} />

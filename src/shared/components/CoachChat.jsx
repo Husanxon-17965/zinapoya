@@ -3,18 +3,31 @@ import { api } from '../lib/api.js';
 import { sfx } from '../lib/sound.js';
 import { speak } from '../lib/speech.js';
 
-const KEY = 'su_coach_chat';
-const GREETING = {
-  role: 'model',
-  text: 'Hi! I’m your Zinapoya Coach 🎤 Ask me anything about the speaking exam, useful phrases, idioms or how to improve your answers.',
+// The coach follows the section the student is in: Writing questions in Writing, Speaking in Speaking.
+// Each section keeps its own chat for this browser tab.
+const TOPICS = {
+  speaking: {
+    key: 'su_coach_chat',
+    greeting: 'Hi! I’m your Zinapoya Coach 🎤 Ask me anything about the speaking exam: useful phrases, idioms, timing or how to improve your answers.',
+    quick: ['How do I start a Part 3 answer?', 'Explain “burn the midnight oil”', 'Give me tips for Part 1.1', 'Ask me a Part 2 question'],
+    sub: 'Speaking exam & English questions',
+    placeholder: 'Ask about the speaking exam…',
+  },
+  writing: {
+    key: 'zp_coach_writing',
+    greeting: 'Hi! I’m your Zinapoya Writing Coach ✍️ Ask me about emails, essays, grammar, linking words or how to get a higher band.',
+    quick: ['How do I start a formal email?', 'Give me 5 linkers for Part 2', 'Is “I wanna” OK in Task 1.1?', 'Check this sentence for me'],
+    sub: 'Writing exam & English questions',
+    placeholder: 'Ask about the writing exam…',
+  },
 };
-const QUICK = ['How do I start a Part 3 answer?', 'Explain “burn the midnight oil”', 'Give me tips for Part 1.1', 'Ask me a Part 2 question'];
 
-function load() {
+function load(cfg) {
+  const first = { role: 'model', text: cfg.greeting };
   try {
-    return JSON.parse(sessionStorage.getItem(KEY)) || [GREETING];
+    return JSON.parse(sessionStorage.getItem(cfg.key)) || [first];
   } catch {
-    return [GREETING];
+    return [first];
   }
 }
 
@@ -38,9 +51,18 @@ function Formatted({ text }) {
     });
 }
 
-export default function CoachChat() {
+export default function CoachChat({ topic = 'speaking' }) {
+  // A new chat per topic: Layout remounts it through the key below.
+  return <Chat key={topic} topic={TOPICS[topic] ? topic : 'speaking'} />;
+}
+
+function Chat({ topic }) {
+  const cfg = TOPICS[topic];
+  const GREETING = { role: 'model', text: cfg.greeting };
+  const QUICK = cfg.quick;
+  const KEY = cfg.key;
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState(load);
+  const [messages, setMessages] = useState(() => load(cfg));
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +89,7 @@ export default function CoachChat() {
     try {
       // The greeting is local only; send the real conversation. The answer appears word by word.
       const reply = await api.chat(
-        next.filter((m) => m !== GREETING && m.text !== GREETING.text),
+        next.filter((m) => m.text !== GREETING.text),
         (text) => {
           if (!started) {
             started = true;
@@ -75,6 +97,7 @@ export default function CoachChat() {
             setMessages((m) => [...m, { role: 'model', text }]);
           } else setMessages((m) => [...m.slice(0, -1), { role: 'model', text }]);
         },
+        topic,
       );
       if (started) setMessages((m) => [...m.slice(0, -1), { role: 'model', text: reply }]);
       else setMessages((m) => [...m, { role: 'model', text: reply }]);
@@ -103,10 +126,10 @@ export default function CoachChat() {
       {open && (
         <div className="coach" role="dialog" aria-label="Zinapoya Coach">
           <header className="coach__head">
-            <span className="coach__avatar">🎓</span>
+            <span className="coach__avatar">{topic === 'writing' ? '✍️' : '🎓'}</span>
             <div>
-              <strong>Zinapoya Coach</strong>
-              <small>Only English speaking & exam questions</small>
+              <strong>{topic === 'writing' ? 'Writing Coach' : 'Speaking Coach'}</strong>
+              <small>{cfg.sub}</small>
             </div>
             <button
               className="icon-btn coach__clear"
@@ -158,7 +181,7 @@ export default function CoachChat() {
               send(input);
             }}
           >
-            <input value={input} maxLength={500} placeholder="Ask about the speaking exam…" onChange={(e) => setInput(e.target.value)} />
+            <input value={input} maxLength={500} placeholder={cfg.placeholder} onChange={(e) => setInput(e.target.value)} />
             <button className="btn btn--small" disabled={busy || !input.trim()}>
               Send
             </button>

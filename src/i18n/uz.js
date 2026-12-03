@@ -950,4 +950,15 @@ export default {
   'score out of 75': '75 ballik natija',
   'A friendly email, a formal email and an online post, checked with the official criteria.': 'Do‘stga xat, rasmiy xat va onlayn post — rasmiy mezonlar bo‘yicha tekshiriladi.',
   'Open': 'Ochish',
+
+  // December 2026 redesign
+  "Practice": "Mashq",
+  "Quick sessions": "Qisqa mashg‘ulotlar",
+  "Your numbers": "Sizning ko‘rsatkichlaringiz",
+  "Your next step": "Keyingi qadamingiz",
+  "Start practice": "Mashqni boshlash",
+  "This week": "Shu hafta",
+  "More ways to practise": "Mashq qilishning boshqa yo‘llari",
+  "Scores by part, your history and recordings.": "Qismlar bo‘yicha ballar, tarixingiz va yozuvlaringiz.",
+  "All my answers": "Barcha javoblarim",
 };

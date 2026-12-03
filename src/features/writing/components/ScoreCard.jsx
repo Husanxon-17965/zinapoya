@@ -44,11 +44,13 @@ export default function ScoreCard({ attempt }) {
 }
 
 /** 5 small bars — a practice guide, not official sub-scores (plan 6.5 #5). */
-export function Subskills({ subskills }) {
+export function Subskills({ subskills, notes = [] }) {
   const t = useT();
+  const [uz] = useUz();
+  const why = Object.fromEntries((notes || []).map((n) => [n.criterion, uz ? n.note_uz || n.note : n.note]));
   return (
     <section className="card w-sub">
-      <h2 className="w-section-title">{t('Skills')}</h2>
+      <h2 className="w-section-title">{t('Score by criterion')}</h2>
       {SUBSKILLS.map(([k, name]) => (
         <div key={k} className="w-sub__row">
           <span>{t(name)}</span>
@@ -56,6 +58,7 @@ export function Subskills({ subskills }) {
             <span className="w-sub__fill" style={{ width: `${(subskills[k] / 5) * 100}%` }} />
           </span>
           <strong>{subskills[k]}/5</strong>
+          {why[k] && <small className="w-sub__why">{why[k]}</small>}
         </div>
       ))}
       <p className="muted small">{t('A practice guide, not official sub-scores — the exam gives one score per task.')}</p>

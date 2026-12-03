@@ -1,0 +1,1469 @@
+/* Writing pages, December 2026 redesign (Ink · Blue · Cherry, see styles/system.css).
+   Prefix wx- so nothing clashes with the older w- styles in writing.css. */
+
+/* ---------------- Page frame: centre column + quiet side rails on wide screens ---------------- */
+.wx-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.wx-rail {
+  display: none;
+}
+@media (min-width: 1320px) {
+  .main:has(.wx-home) {
+    max-width: 1560px;
+  }
+  .wx-home {
+    grid-template-columns: 250px minmax(0, 980px) 250px;
+    justify-content: center;
+    align-items: start;
+  }
+  .wx-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: sticky;
+    top: 84px;
+    padding-top: 40px;
+  }
+  .wx-narrow-rails {
+    display: none !important;
+  }
+}
+
+.wx-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  margin: 0;
+}
+.wx-h2 .ico {
+  color: var(--blue);
+}
+
+/* ---------------- Hero ---------------- */
+.wx-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  margin: 4px 0 18px;
+}
+.wx-hero h1 {
+  margin: 0 0 4px;
+}
+.wx-hero p {
+  margin: 0;
+  max-width: 560px;
+}
+.wx-facts {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+.wx-facts li {
+  display: flex;
+  flex-direction: column;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--wc, var(--ink));
+  min-width: 92px;
+}
+.wx-facts strong {
+  font-size: 0.86rem;
+}
+.wx-facts span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* ---------------- The three main cards ---------------- */
+.wx-focus {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+@media (max-width: 900px) {
+  .wx-focus {
+    grid-template-columns: 1fr;
+  }
+}
+.wx-fcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 18px 16px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  overflow: hidden;
+}
+a.wx-fcard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--line-strong);
+}
+.wx-fcard h2 {
+  font-size: 1.12rem;
+  margin: 4px 0 0;
+}
+.wx-fcard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  flex: 1;
+}
+.wx-fcard__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  font-size: 20px;
+}
+.wx-fcard__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.wx-fcard__actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+/* 1: Ink card — the main action */
+.wx-fcard--write {
+  background: var(--ink);
+  color: #fff;
+  border-color: transparent;
+}
+.wx-fcard--write p {
+  color: rgba(255, 255, 255, 0.74);
+}
+.wx-fcard--write .wx-fcard__icon {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+:root[data-theme='dark'] .wx-fcard--write {
+  background: linear-gradient(160deg, #1f2850, #161b33);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+/* 2: Blue */
+.wx-fcard--check .wx-fcard__icon {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.wx-fcard--check .wx-fcard__go {
+  color: var(--blue);
+}
+.wx-fcard--check::after,
+.wx-fcard--samples::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--blue);
+}
+/* 3: Cherry */
+.wx-fcard--samples .wx-fcard__icon {
+  background: var(--cherry-soft);
+  color: var(--cherry);
+}
+.wx-fcard--samples .wx-fcard__go {
+  color: var(--cherry);
+}
+.wx-fcard--samples::after {
+  background: var(--cherry);
+}
+
+.wx-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-decoration: none;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: background 0.15s;
+}
+.wx-pill:hover {
+  background: #fff;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .wx-pill:hover {
+  color: #141a33;
+}
+
+/* ---------------- Side boxes (recent · mistakes) ---------------- */
+.wx-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.wx-box__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.wx-box__count {
+  margin-left: auto;
+  background: var(--cherry-soft);
+  color: var(--cherry-ink);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+}
+.wx-recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wx-recent a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  margin: 0 -6px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text);
+}
+.wx-recent a:hover {
+  background: var(--surface-2);
+}
+.wx-recent__band {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--wc);
+  background: color-mix(in srgb, var(--wc) 12%, transparent);
+  line-height: 1;
+}
+.wx-recent__band small {
+  font-size: 0.62rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+.wx-recent__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wx-recent__title {
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wx-recent small {
+  font-size: 0.76rem;
+}
+.wx-box--mistakes {
+  border-top: 3px solid var(--cherry);
+}
+.wx-mist {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wx-mist li {
+  display: grid;
+  grid-template-columns: 1fr 64px 22px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.wx-mist__bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--track);
+  overflow: hidden;
+}
+.wx-mist__bar i {
+  display: block;
+  height: 100%;
+  background: var(--cherry);
+  border-radius: inherit;
+}
+.wx-mist b {
+  text-align: right;
+  font-size: 0.85rem;
+}
+.wx-box__cta {
+  width: 100%;
+  background: var(--cherry);
+}
+.wx-box__cta:hover {
+  background: var(--cherry-ink);
+}
+.wx-mini {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.88rem;
+}
+.wx-mini .ico {
+  font-size: 22px;
+  color: var(--blue);
+}
+.wx-mini span {
+  display: flex;
+  flex-direction: column;
+}
+.wx-mini small {
+  font-size: 0.76rem;
+}
+.wx-mini:hover {
+  border-color: var(--blue);
+}
+.wx-narrow-rails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+/* ---------------- Task library: compact rows ---------------- */
+.wx-library {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 16px 10px;
+}
+.wx-library__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.wx-seg {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 11px;
+  background: var(--track);
+}
+.wx-seg button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.wx-seg button small {
+  opacity: 0.7;
+  margin-left: 2px;
+}
+.wx-seg button.is-on {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(20, 26, 51, 0.12);
+}
+.wx-tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.wx-search {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.wx-search:focus-within {
+  border-color: var(--blue);
+  box-shadow: var(--ring);
+}
+.wx-search input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px 0;
+  font: inherit;
+  color: var(--text);
+  outline: none;
+}
+:root[data-theme='dark'] .wx-search input {
+  background: transparent;
+}
+.wx-toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.wx-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wx-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.wx-row:last-child {
+  border-bottom: 0;
+}
+.wx-row:hover {
+  background: var(--surface-2);
+}
+.wx-row__n {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--faint);
+  text-align: right;
+}
+.wx-row__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wx-row__title a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wx-row__title a:hover {
+  color: var(--blue);
+}
+.wx-row__title small {
+  font-size: 0.76rem;
+}
+.wx-row__acts {
+  display: flex;
+  gap: 6px;
+}
+.wx-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 46px;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-decoration: none;
+  color: var(--wc);
+  border: 1px solid color-mix(in srgb, var(--wc) 35%, transparent);
+  background: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.wx-tag:hover {
+  background: var(--wc);
+  color: #fff;
+}
+.wx-tag.is-done {
+  background: color-mix(in srgb, var(--wc) 12%, transparent);
+}
+.wx-tag b {
+  font-size: 0.74rem;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--wc);
+  color: #fff;
+}
+:root[data-theme='dark'] .wx-tag b,
+:root[data-theme='dark'] .wx-tag:hover {
+  color: #0c0f1d;
+}
+.wx-tag--ghost {
+  --wc: var(--muted);
+  min-width: 34px;
+  padding: 5px 8px;
+}
+.wx-tag--ghost:hover {
+  background: var(--cherry);
+  border-color: var(--cherry);
+}
+.wx-more {
+  display: flex;
+  margin: 10px auto 4px;
+}
+@media (max-width: 560px) {
+  .wx-row {
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .wx-row__acts {
+    grid-column: 2;
+  }
+  .wx-row__title a {
+    white-space: normal;
+  }
+}
+
+/* ---------------- Sample answers ---------------- */
+.wx-samples__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.wx-samples__closed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.wx-samples__closed p {
+  margin: 0;
+}
+.wx-sampletext {
+  white-space: pre-wrap;
+  line-height: 1.75;
+  font-size: 1rem;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.wx-explainbtn {
+  margin-top: 4px;
+}
+.wx-explained__verdict {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.wx-explained__verdict p {
+  margin: 0;
+}
+.wx-bandpill {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+.wx-bandpill small {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+:root[data-theme='dark'] .wx-bandpill {
+  background: #232a4d;
+  color: var(--text);
+}
+.wx-explained__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.wx-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.wx-panel--wide {
+  grid-column: 1 / -1;
+}
+.wx-panel h3 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.wx-outline,
+.wx-tips {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+.wx-steal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wx-steal li {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.92rem;
+  padding-left: 10px;
+  border-left: 3px solid var(--blue);
+}
+
+/* Kinds of good language in explained samples: blue = words · ink = structures · teal = linking · green = style / ideas / task.
+   (Red and yellow are kept for mistakes and weak words only.) */
+.k-vocab {
+  --k: var(--blue);
+}
+.k-struct {
+  --k: #4a5296;
+}
+:root[data-theme='dark'] .k-struct {
+  --k: #b7bfe3;
+}
+.k-link {
+  --k: #0f766e;
+}
+:root[data-theme='dark'] .k-link {
+  --k: #5fd0c3;
+}
+.k-good {
+  --k: var(--good);
+}
+.wx-hl {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0 1px;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--k) 12%, transparent);
+  box-shadow: inset 0 -2px 0 var(--k);
+  line-height: inherit;
+}
+.wx-hl:hover,
+.wx-hl.is-on {
+  background: color-mix(in srgb, var(--k) 24%, transparent);
+}
+.wx-note {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border-left: 4px solid var(--k);
+  background: color-mix(in srgb, var(--k) 8%, var(--card));
+}
+.wx-note small {
+  font-weight: 800;
+  color: var(--k);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+}
+.wx-note p {
+  margin: 2px 0 0;
+}
+.wx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.wx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.wx-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--k, var(--muted));
+}
+.wx-chip.is-on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+:root[data-theme='dark'] .wx-chip.is-on {
+  background: var(--text);
+  color: #0c0f1d;
+}
+
+/* The student's own text: red = mistake, yellow = weak word, green = done well */
+.w-mark--red {
+  background: var(--tint-bad);
+  box-shadow: inset 0 -2px 0 var(--cherry);
+}
+.w-mark--red.w-mark--light {
+  background: var(--tint-bad-soft);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--cherry) 55%, transparent);
+}
+.w-mark--weak {
+  background: var(--tint-amber);
+  box-shadow: inset 0 -2px 0 var(--amber);
+}
+.w-mark--green {
+  background: var(--tint-good-soft);
+  box-shadow: inset 0 -2px 0 var(--good);
+}
+.w-sheet__kind.w-mark--red,
+.w-sheet__kind.w-mark--weak,
+.w-sheet__kind.w-mark--green {
+  background: none;
+  box-shadow: none;
+}
+.w-sheet__kind.w-mark--red {
+  color: var(--ink-bad);
+}
+.w-sheet__kind.w-mark--weak {
+  color: var(--ink-warn);
+}
+.w-sheet__kind.w-mark--green {
+  color: var(--ink-good);
+}
+.wx-chip--weak {
+  --k: var(--amber);
+}
+.wx-chip--good {
+  --k: var(--good);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------------- Feedback page ---------------- */
+.main:has(.wx-result) {
+  max-width: 1240px;
+}
+.wx-result__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.wx-result__top .w-score {
+  margin: 0;
+}
+.wx-result__topside {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wx-taskpeek {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+}
+.wx-taskpeek summary {
+  cursor: pointer;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+.wx-taskpeek summary strong {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wx-taskpeek[open] summary {
+  margin-bottom: 8px;
+}
+.wx-taskpeek .card {
+  box-shadow: none;
+  margin: 0;
+}
+.wx-result__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+}
+.wx-result__side {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+}
+.wx-result__side .w-sheet {
+  margin: 0;
+}
+.wx-only-narrow {
+  display: none;
+}
+@media (max-width: 960px) {
+  .wx-result__top,
+  .wx-result__grid {
+    grid-template-columns: 1fr;
+  }
+  .wx-result__side {
+    position: static;
+    max-height: none;
+  }
+  .wx-only-wide {
+    display: none;
+  }
+  .wx-only-narrow {
+    display: block;
+  }
+}
+.wx-textcard {
+  margin: 0;
+}
+.wx-textcard__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.wx-textcard .w-marked {
+  font-size: 1.04rem;
+  line-height: 1.9;
+}
+.wx-textcard__hint {
+  margin: 10px 0 0;
+}
+.wx-chip b {
+  font-size: 0.74rem;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--track);
+  color: var(--text);
+}
+.wx-chip.is-on b {
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+}
+.wx-chip--bad {
+  --k: var(--cherry);
+}
+.wx-mlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  counter-reset: m;
+}
+.wx-mlist button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  column-gap: 10px;
+  align-items: center;
+  text-align: left;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  padding: 7px 8px;
+  cursor: pointer;
+}
+.wx-mlist button:hover,
+.wx-mlist button.is-on {
+  background: var(--surface-2);
+}
+.wx-mlist button.is-on {
+  box-shadow: inset 3px 0 0 var(--cherry);
+}
+.wx-mlist small {
+  grid-column: 2;
+  font-size: 0.76rem;
+}
+.wx-mlist__dot {
+  box-shadow: none !important;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  padding: 0 !important;
+  background: var(--cherry);
+}
+.wx-mlist__dot.w-mark--light {
+  background: color-mix(in srgb, var(--cherry) 50%, transparent);
+}
+.wx-mlist s {
+  color: var(--muted);
+}
+.wx-mlist__fix {
+  overflow-wrap: anywhere;
+}
+.wx-result__more {
+  max-width: calc(100% - 354px);
+  margin-top: 14px;
+}
+@media (max-width: 960px) {
+  .wx-result__more {
+    max-width: none;
+  }
+}
+.wx-actions ol {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wx-good ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wx-good li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding-left: 10px;
+  border-left: 3px solid var(--k);
+}
+.wx-good li small {
+  flex: none;
+  min-width: 78px;
+  font-weight: 800;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--k);
+}
+
+/* =====================================================================
+   December 2026, part 2: exam screen (3 columns), Check an essay, Samples, skeletons
+   ===================================================================== */
+
+/* ---------- Exam screen: recent answers · question + editor · mistakes & feedback ---------- */
+.wx-taskpage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.wx-taskpage__main,
+.wx-taskpage__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.wx-taskpage__main > .w-crumbs {
+  margin-bottom: -4px;
+}
+@media (min-width: 1000px) {
+  .main:has(.wx-taskpage),
+  .main:has(.wx-check),
+  .main:has(.wx-sampleview) {
+    max-width: 1240px;
+  }
+  .wx-taskpage {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+  }
+  .wx-taskpage__side {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    overflow: auto;
+    padding-top: 30px;
+  }
+}
+@media (min-width: 1320px) {
+  .main:has(.wx-taskpage) {
+    max-width: 1560px;
+  }
+  .wx-taskpage {
+    grid-template-columns: 240px minmax(0, 860px) 300px;
+    justify-content: center;
+  }
+}
+.wx-editor .w-editor__top .wx-h2 {
+  font-size: 1rem;
+}
+.w-timer .ico {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+}
+.wx-box--feedback {
+  border-top: 3px solid var(--blue);
+}
+.wx-box__empty {
+  margin: 0 0 6px;
+  line-height: 1.45;
+}
+.wx-livehints {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wx-livehints .w-hint {
+  font-size: 0.84rem;
+  padding: 7px 10px;
+}
+.wx-taskpage__side .card {
+  margin: 0;
+  padding: 14px;
+}
+.wx-taskpage__side .w-section-title {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.wx-mist li {
+  grid-template-columns: 1fr 64px 22px;
+}
+.wx-mist__ex {
+  grid-column: 1 / -1;
+  font-weight: 500;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: -4px;
+  overflow-wrap: anywhere;
+}
+.wx-mist__ex strong {
+  color: var(--ink-good);
+}
+.wx-recent li.is-this a {
+  background: var(--blue-soft);
+}
+
+/* ---------- Check an essay ---------- */
+.wx-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 22px;
+}
+.wx-check > * {
+  min-width: 0;
+}
+@media (min-width: 1100px) {
+  .wx-check {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .wx-check > * {
+    grid-column: 1;
+  }
+  .wx-check__side {
+    grid-column: 2;
+    grid-row: 1 / span 9;
+    position: sticky;
+    top: 84px;
+    align-self: start;
+    padding-top: 30px;
+  }
+}
+.wx-steps {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.wx-step {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 16px;
+}
+.wx-step__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--card);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+.wx-step__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wx-step__body h2 {
+  font-size: 1rem;
+  margin: 3px 0 0;
+}
+.wx-step__body h2 small {
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+.wx-step__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.wx-step__btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wx-step__btns .ico,
+.wx-step__row .btn .ico {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+.wx-only-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .wx-only-touch {
+    display: inline-flex;
+  }
+}
+.wx-partpick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 620px) {
+  .wx-partpick {
+    grid-template-columns: 1fr;
+  }
+}
+.wx-partpick button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.wx-partpick button small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.wx-partpick button:hover {
+  border-color: var(--wc);
+}
+.wx-partpick button.is-on {
+  border-color: var(--wc);
+  box-shadow: inset 0 0 0 1px var(--wc);
+  background: color-mix(in srgb, var(--wc) 8%, var(--card));
+}
+.wx-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface-2);
+  resize: vertical;
+}
+.wx-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: var(--ring);
+  background: var(--card);
+}
+.wx-check__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.wx-check__go .ico {
+  width: 18px;
+  height: 18px;
+}
+.wx-get {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.wx-get li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.wx-get .ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+  align-self: center;
+}
+
+/* The three feedback colours as small keys */
+.wx-key {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 0.8em;
+  flex: none;
+}
+.wx-key--bad {
+  background: var(--tint-bad);
+  color: var(--ink-bad);
+  box-shadow: inset 0 -2px 0 var(--cherry);
+}
+.wx-key--weak {
+  background: var(--tint-amber);
+  color: var(--ink-warn);
+  box-shadow: inset 0 -2px 0 var(--amber);
+}
+.wx-key--good {
+  background: var(--tint-good);
+  color: var(--ink-good);
+  box-shadow: inset 0 -2px 0 var(--good);
+}
+.wx-box--weak {
+  border-top: 3px solid var(--amber);
+}
+.wx-mlist__dot--weak {
+  background: var(--amber) !important;
+}
+
+/* Score by criterion: a reason under each bar */
+.w-sub__why {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* ---------- Sample answers ---------- */
+.wx-samplespage .wx-library__head {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wx-samplespage .wx-seg button small {
+  display: none;
+}
+@media (min-width: 700px) {
+  .wx-samplespage .wx-seg button small {
+    display: inline;
+  }
+}
+.wx-sampleview__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.wx-sampleview__acts {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 200px;
+}
+.wx-sampleview__acts .ico {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+.wx-sampleview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.wx-samplecol {
+  margin: 0;
+  border-top: 3px solid var(--wc);
+}
+.wx-samplecol__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.wx-samplecol__level {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--wc);
+}
+:root[data-theme='dark'] .wx-samplecol[style*='--ink'] .wx-samplecol__level {
+  color: var(--text);
+}
+.wx-samplecol .wx-explained__grid {
+  grid-template-columns: 1fr;
+}
+.wx-panel--compare {
+  border-left: 3px solid var(--blue);
+}
+.wx-sampleview__switch {
+  margin-bottom: 12px;
+}
+@media (max-width: 960px) {
+  .wx-sampleview__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wx-sampleview__acts {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .wx-sampleview__grid {
+    grid-template-columns: 1fr;
+  }
+  .wx-samplecol:not(.is-shown) {
+    display: none;
+  }
+}
+
+/* ---------- Loading skeletons ---------- */
+.wx-row--skeleton {
+  pointer-events: none;
+}
+.wx-sk {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--track) 25%, var(--surface-2) 50%, var(--track) 75%);
+  background-size: 200% 100%;
+  animation: wx-sk 1.4s ease-in-out infinite;
+}
+.wx-sk--n {
+  width: 22px;
+}
+.wx-sk--title {
+  width: min(60%, 320px);
+}
+.wx-sk--tags {
+  width: 90px;
+  justify-self: end;
+}
+@keyframes wx-sk {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wx-sk {
+    animation: none;
+  }
+}
+
+/* Writing pages never get wider than the screen (a long word or sample used to push the grid out on phones). */
+.w-page:not(.wx-check) {
+  grid-template-columns: minmax(0, 1fr);
+}

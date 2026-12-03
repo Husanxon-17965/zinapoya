@@ -5,7 +5,7 @@ import LangSwitch from './LangSwitch.jsx';
 import { useT } from '../../i18n/index.js';
 import { useApp } from '../../app/state.jsx';
 import { aiEnabled, api, isLocalMode } from '../lib/api.js';
-import SoundControls from './SoundControls.jsx';
+import Icon from './Icon.jsx';
 import CoachChat from './CoachChat.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
 import Logo from './Logo.jsx';
@@ -14,29 +14,32 @@ import { useReturning } from '../lib/returning.js';
 
 // CEFR has a hub page (/cefr) and one menu per section, so each section shows only its own pages.
 // The "CEFR" area button at the top always leads back to the hub.
+// Only the few places a student really needs; everything else is one tap away on those pages.
+// [path, icon (shared/components/Icon.jsx), label]
 const CEFR_MENUS = {
-  hub: [['/cefr', '🏠', 'CEFR home']],
+  hub: [['/cefr', 'home', 'CEFR home']],
   speaking: [
-    ['/speaking', '🎤', 'Speaking'],
-    ['/games', '🎮', 'Games'],
-    ['/vocab', '📚', 'Words'],
-    ['/progress', '📈', 'Progress'],
-    ['/history', '🗂️', 'History'],
+    ['/speaking', 'mic', 'Practice'],
+    ['/games', 'game', 'Games'],
+    ['/vocab', 'book', 'Words'],
+    ['/progress', 'chart', 'Progress'],
   ],
   writing: [
-    ['/writing', '✍️', 'Writing'],
-    ['/writing/games', '🎮', 'Games'],
-    ['/writing/words', '📚', 'Words'],
+    ['/writing', 'pen', 'Write'],
+    ['/writing/check', 'scan', 'Check an essay'],
+    ['/writing/samples', 'doc', 'Samples'],
+    ['/writing/games', 'game', 'Games'],
   ],
 };
 /** Which CEFR section a page belongs to. Everything that is not the hub or writing is speaking. */
 export const cefrSection = (pathname) => (pathname === '/cefr' ? 'hub' : pathname === '/writing' || pathname.startsWith('/writing/') ? 'writing' : 'speaking');
-const GUEST_HIDDEN = ['/progress', '/history'];
+const GUEST_HIDDEN = ['/progress'];
 // Links that stay lit on their inner pages too (/games/quiz lights "Games").
-const SECTIONS = ['/games', '/vocab', '/teacher', '/writing/games', '/writing/words'];
+const SECTIONS = ['/games', '/vocab', '/teacher', '/writing/games', '/writing/words', '/writing/samples', '/writing/check'];
 /** Is a menu link "on" for this page? "Writing" stays lit on tasks and results, but not on the writing games or words. */
 function isOn(to, pathname) {
-  if (to === '/writing') return pathname.startsWith('/writing') && !pathname.startsWith('/writing/games') && !pathname.startsWith('/writing/words');
+  if (to === '/writing') return pathname.startsWith('/writing') && !['/writing/games', '/writing/words', '/writing/samples', '/writing/check'].some((p) => pathname.startsWith(p));
+  if (to === '/progress') return pathname === '/progress' || pathname === '/history' || pathname === '/mistakes';
   return SECTIONS.includes(to) ? pathname === to || pathname.startsWith(`${to}/`) : pathname === to;
 }
 const GENERAL = ['/my', '/profile', '/teacher', '/privacy', '/reset-password'];
@@ -112,10 +115,10 @@ export default function Layout() {
   const name = profile?.name || user?.name || '';
   // Games, words, progress… belong to CEFR practice; other areas get their own pages later.
   const isCefr = routeArea === 'cefr';
-  let links = isCefr ? CEFR_MENUS[cefrSection(pathname)] : current ? [[areaPath(current.id), current.emoji, 'Home']] : [];
+  let links = isCefr ? CEFR_MENUS[cefrSection(pathname)] : current ? [[areaPath(current.id), 'home', 'Home']] : [];
   if (!user) links = links.filter(([to]) => !GUEST_HIDDEN.includes(to));
-  if (user) links = [...links, ['/my', '🧭', 'My learning']];
-  if (profile?.role === 'teacher') links = [...links, ['/teacher', '🧑‍🏫', 'Class']];
+  // "My learning" lives in the area switcher and the teacher's class in the account menu, so the bar stays short.
+  const isTeacher = profile?.role === 'teacher';
   const navRef = useRef(null);
   const navFit = useFitsOrIcons(navRef, [links.length, t]);
   const closeAreaMenu = () => areaMenuRef.current?.removeAttribute('open');
@@ -163,7 +166,7 @@ export default function Layout() {
         <nav className={`topnav ${navFit}`} ref={navRef}>
           {links.map(([to, icon, label]) => (
             <NavLink key={to} to={to} className={() => (isOn(to, pathname) ? 'active' : '')} title={t(label)}>
-              <span aria-hidden="true">{icon}</span>
+              <Icon name={icon} className="nav-ico" />
               <span className="topnav__label">{t(label)}</span>
             </NavLink>
           ))}
@@ -171,7 +174,6 @@ export default function Layout() {
         <div className="topbar__user">
           <LangSwitch />
           <ThemeToggle />
-          <SoundControls />
           {user ? (
             <>
               <span className="streak" title={t('Days in a row')}>🔥 {stats.streak}</span>
@@ -185,6 +187,11 @@ export default function Layout() {
                   <Link className="btn btn--small" to="/profile" onClick={() => menuRef.current?.removeAttribute('open')}>
                     👤 {t('My profile')}
                   </Link>
+                  {isTeacher && (
+                    <Link className="btn btn--small" to="/teacher" onClick={() => menuRef.current?.removeAttribute('open')}>
+                      🧑‍🏫 {t('Class')}
+                    </Link>
+                  )}
                   {profile && 'onboarded_at' in profile && (
                     <Link className="btn btn--ghost btn--small" to="/welcome?edit=1&next=%2Fmy" onClick={() => menuRef.current?.removeAttribute('open')}>
                       📝 {t('About you')}
@@ -272,12 +279,12 @@ export default function Layout() {
         )}
       </main>
 
-      {aiEnabled && isCefr && user && <CoachChat />}
+      {aiEnabled && isCefr && user && <CoachChat topic={cefrSection(pathname) === 'writing' ? 'writing' : 'speaking'} />}
 
       <nav className={`bottomnav ${links.length < 2 ? 'bottomnav--none' : ''}`}>
         {links.map(([to, icon, label]) => (
           <NavLink key={to} to={to} className={() => (isOn(to, pathname) ? 'active' : '')}>
-            <span>{icon}</span>
+            <Icon name={icon} className="nav-ico" />
             <small>{t(label)}</small>
           </NavLink>
         ))}

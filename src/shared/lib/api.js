@@ -145,7 +145,7 @@ const remote = {
     return data;
   },
   // The coach answer arrives word by word: onText(fullTextSoFar) is called as it grows.
-  async chat(messages, onText) {
+  async chat(messages, onText, topic = 'speaking') {
     const { data: auth } = await supabase.auth.getSession();
     const token = auth.session?.access_token;
     if (!token) throw new Error('Please log in again.');
@@ -156,7 +156,7 @@ const remote = {
       res = await fetch(`${URL}/functions/v1/feedback`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, apikey: KEY },
-        body: JSON.stringify({ mode: 'chat', messages, stream: true }),
+        body: JSON.stringify({ mode: 'chat', messages, stream: true, topic }),
         signal: controller.signal,
       });
     } catch {
@@ -360,6 +360,20 @@ remote.writing = {
     if (data?.error) throw new Error(data.error);
     return data;
   },
+  // Photo(s) of a handwritten or printed text → { text, legible, note }. images: [{ mime, data (base64) }].
+  async readPhoto(images, kind = 'essay') {
+    const { data, error } = await supabase.functions.invoke('writing', { body: { action: 'ocr', images, kind } });
+    if (error) throw new Error(await readFunctionError(error));
+    if (data?.error) throw new Error(data.error);
+    return data;
+  },
+  // Teacher-style notes on one sample answer (saved on the server after the first time) → { notes }.
+  async explainSample({ task, part, level, text }) {
+    const { data, error } = await supabase.functions.invoke('writing', { body: { action: 'explain', task, part, level, text } });
+    if (error) throw new Error(await readFunctionError(error));
+    if (data?.error) throw new Error(data.error);
+    return data;
+  },
   async list() {
     const uid = await currentUid();
     const { data, error } = await supabase
@@ -393,6 +407,47 @@ remote.writing = {
   async reportScore(attemptId, reason) {
     const { error } = await supabase.from('writing_score_reports').insert({ attempt_id: attemptId, reason: reason || null });
     if (error) throw error;
+  },
+};
+
+// The writing task bank (supabase/migrations/12_writing_bank.sql). Lists ask for titles only, a page at a
+// time; one task with its sample answers is fetched only when it is opened.
+const TASK_COLS = 'id, grp, n, title, genre, intro, from_name, input, task11, task12, instruction, points';
+const likeSafe = (s) => String(s).replace(/[%_,()\\]/g, ' ').trim().slice(0, 60);
+remote.writingBank = {
+  // → { rows: [{ id, n, title, genre }], total }. exclude: ids to leave out ("not done yet").
+  async page(grp, { q = '', from = 0, to = 19, exclude = [] } = {}) {
+    let r = supabase.from('writing_tasks').select('id, n, title, genre', { count: 'exact' }).eq('grp', grp);
+    const s = likeSafe(q);
+    if (s) r = r.ilike('title', `%${s}%`);
+    const ex = exclude.filter((x) => /^[a-z0-9-]+$/.test(x));
+    if (ex.length) r = r.not('id', 'in', `(${ex.join(',')})`);
+    const { data, error, count } = await r.order('n').range(from, to);
+    if (error) throw notSetUp(error) ? Object.assign(new Error('The writing tasks are not in the database yet.'), { notSetUp: true }) : error;
+    return { rows: data, total: count ?? data.length };
+  },
+  // How many tasks each group has: { '1': 60, '2': 60 }.
+  async counts() {
+    const one = async (grp) => {
+      const { count, error } = await supabase.from('writing_tasks').select('id', { count: 'exact', head: true }).eq('grp', grp);
+      // A HEAD request for a missing table comes back with no error text and no count.
+      if (error || count == null) throw !error || notSetUp(error) || !error.message ? Object.assign(new Error('The writing tasks are not in the database yet.'), { notSetUp: true }) : error;
+      return count;
+    };
+    const [a, b] = await Promise.all([one('1'), one('2')]);
+    return { 1: a, 2: b };
+  },
+  // Only the ids (for "a random task I have not done").
+  async ids(grp) {
+    const { data, error } = await supabase.from('writing_tasks').select('id').eq('grp', grp);
+    if (error) throw notSetUp(error) ? Object.assign(new Error('The writing tasks are not in the database yet.'), { notSetUp: true }) : error;
+    return data.map((x) => x.id);
+  },
+  // One task with its sample answers, or null.
+  async task(id) {
+    const { data, error } = await supabase.from('writing_tasks').select(`${TASK_COLS}, writing_samples (part, level, body, words)`).eq('id', id).maybeSingle();
+    if (error) throw notSetUp(error) ? Object.assign(new Error('The writing tasks are not in the database yet.'), { notSetUp: true }) : error;
+    return data;
   },
 };
 
@@ -704,6 +759,12 @@ local.writing = {
   check: async () => {
     throw new Error('Writing checks work after the site is connected to Supabase.');
   },
+  readPhoto: async () => {
+    throw new Error('Reading photos works after the site is connected to Supabase.');
+  },
+  explainSample: async () => {
+    throw new Error('Explanations work after the site is connected to Supabase.');
+  },
   list: async () => [],
   get: async () => null,
   remove: async () => {},
@@ -711,5 +772,11 @@ local.writing = {
   setMastered: async () => {},
   reportScore: async () => {},
 };
+
+// No database: the writing bank falls back to the seed file on the local dev server (see writing/data/bankSource.js).
+const noBank = async () => {
+  throw Object.assign(new Error('The writing tasks need the database.'), { notSetUp: true });
+};
+local.writingBank = { page: noBank, counts: noBank, ids: noBank, task: noBank };
 
 export const api = isLocalMode ? local : remote;

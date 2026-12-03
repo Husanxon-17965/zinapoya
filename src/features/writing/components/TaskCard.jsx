@@ -30,7 +30,7 @@ export default function TaskCard({ task, compact = false }) {
         )}
       </div>
       <h1 className="w-task__title">
-        <span aria-hidden="true">{task.emoji}</span> {t(task.title)}
+        {task.emoji && <span aria-hidden="true">{task.emoji}</span>} {task.source === 'bank' ? task.title : t(task.title)}
       </h1>
       {task.context && isEmail && <p className="w-task__context">{task.context}</p>}
       {isEmail ? (
@@ -45,6 +45,7 @@ export default function TaskCard({ task, compact = false }) {
       ) : (
         <div className="w-prompt">
           <span className="w-prompt__genre">{t(task.context)}</span>
+          {task.intro && <p className="w-task__context">{task.intro}</p>}
           <p>{task.input}</p>
         </div>
       )}

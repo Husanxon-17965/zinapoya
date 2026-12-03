@@ -96,7 +96,13 @@ export default function Progress() {
 
   return (
     <div className="progress-page">
-      <h1>📈 {t('My progress')}</h1>
+      <div className="progress-page__head">
+        <h1>{t('My progress')}</h1>
+        <nav className="subtabs" aria-label={t('More')}>
+          <Link to="/history">{t('All my answers')}</Link>
+          <Link to="/mistakes">{t('My mistakes')}</Link>
+        </nav>
+      </div>
 
       <div className="stat-row">
         <div className="card big-stat">
