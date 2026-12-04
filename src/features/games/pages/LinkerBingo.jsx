@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import ExamRunner from '../../speaking/components/ExamRunner.jsx';
 import GameResult from '../components/GameResult.jsx';
+import GameShell from '../components/GameShell.jsx';
 import { PART1_2 } from '../../speaking/data/part1_2.js';
 import { BINGO_LINKERS } from '../../words/data/phrases.js';
 import { pick, shuffle } from '../../../shared/lib/steps.js';
 import { phrasesUsed } from '../../speaking/lib/metrics.js';
+import { useT } from '../../../i18n/index.js';
 import { sfx } from '../../../shared/lib/sound.js';
+import { Button } from '../../speaking/ui/controls.jsx';
 
 const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -41,6 +43,7 @@ function check(board, text) {
 }
 
 function Board({ board, text, live = false }) {
+  const t = useT();
   const { hit, count, lines } = check(board, text);
   const prev = useRef({ count: 0, lines: 0 });
   useEffect(() => {
@@ -60,50 +63,50 @@ function Board({ board, text, live = false }) {
           </div>
         ))}
       </div>
-      {lines > 0 && <p className="bingo__win">🎉 BINGO × {lines}!</p>}
+      {lines > 0 && <p className="bingo__win">{t('BINGO × {n}!', { n: lines })}</p>}
     </div>
   );
 }
 
 export default function LinkerBingo() {
+  const t = useT();
   const [game, setGame] = useState(newGame);
   const [round, setRound] = useState(0);
 
   return (
-    <div>
-      <Link to="/games" className="back">
-        ← Games
-      </Link>
-      <h1>🎯 Linker Bingo</h1>
-      <p className="muted">Compare the two pictures for 1 minute. Every word or phrase from the card you say lights up. Get a full line for BINGO!</p>
+    <GameShell id="bingo" how={t('Compare the two pictures for 1 minute and use the phrases on your card. When you finish, every phrase you used fills its square. Get a full line for BINGO!')}>
       <ExamRunner
         key={round}
         steps={[game.step]}
         mode="game"
-        title="Your bingo card"
+        title={t('Your bingo card')}
         intro={<Board board={game.board} text="" />}
         liveExtra={(text, phase) => <Board board={game.board} text={text} live={phase === 'speak'} />}
         renderExtra={(results) => {
-          const t = results[0].row.transcript || '';
-          const { count, lines } = check(game.board, t);
+          const said = results[0].row.transcript || '';
+          const { count, lines } = check(game.board, said);
           const stars = lines >= 2 ? 3 : lines === 1 ? 2 : count >= 3 ? 1 : 0;
           return (
-            <GameResult game="bingo" score={count * 100 + lines * 300} stars={stars} title={lines ? `BINGO × ${lines}! 🎉` : `${count} of 9 phrases`} detail={{ set: game.set.id, count, lines }}>
-              <Board board={game.board} text={t} />
-              <p>{count >= 5 ? 'Excellent linking! 🔗' : 'Try to use “whereas”, “while” and “both” next time.'}</p>
-              <button
-                className="btn"
-                onClick={() => {
-                  setGame(newGame());
-                  setRound(round + 1);
-                }}
-              >
-                🎯 New card
-              </button>
+            <GameResult game="bingo" score={count * 100 + lines * 300} stars={stars} title={lines ? t('BINGO × {n}!', { n: lines }) : t('{n} of 9 phrases', { n: count })} detail={{ set: game.set.id, count, lines }}>
+              <Board board={game.board} text={said} />
+              <p className="gm-muted">
+                {!said ? t('We could not get the words of your answer, so the card could not be checked.') : count >= 5 ? t('Excellent linking!') : t('Try to use “whereas”, “while” and “both” next time.')}
+              </p>
+              <div className="gm-btns">
+                <Button
+                  icon="refresh"
+                  onClick={() => {
+                    setGame(newGame());
+                    setRound(round + 1);
+                  }}
+                >
+                  {t('New card')}
+                </Button>
+              </div>
             </GameResult>
           );
         }}
       />
-    </div>
+    </GameShell>
   );
 }

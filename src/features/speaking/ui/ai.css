@@ -198,3 +198,9 @@
   background: var(--sp-coral-tint);
   color: var(--sp-coral-text);
 }
+
+.sp-composer__mic.is-on {
+  background: var(--sp-coral);
+  color: #fff;
+  animation: spx-blink 1.4s ease-in-out infinite;
+}

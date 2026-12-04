@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import ExamRunner from '../../speaking/components/ExamRunner.jsx';
 import GameResult from '../components/GameResult.jsx';
+import GameShell from '../components/GameShell.jsx';
 import { PART3 } from '../../speaking/data/part3.js';
 import { DEBATE_LINKERS } from '../../words/data/phrases.js';
 import { pick, shuffle } from '../../../shared/lib/steps.js';
 import { countWords, phrasesUsed } from '../../speaking/lib/metrics.js';
+import { useT } from '../../../i18n/index.js';
 import { sfx } from '../../../shared/lib/sound.js';
+import { Button } from '../../speaking/ui/controls.jsx';
 
 function newRound() {
   const topic = pick(PART3);
@@ -22,9 +24,9 @@ function Linkers({ text, live = false }) {
     prev.current = used.size;
   }, [used.size, live]);
   return (
-    <div className="linkers">
+    <div className="gm-chips">
       {DEBATE_LINKERS.map((l) => (
-        <span key={l} className={`chip ${used.has(l) ? 'chip--good' : ''}`}>
+        <span key={l} className={`gm-chip ${used.has(l) ? 'is-on' : ''}`}>
           {l}
         </span>
       ))}
@@ -33,6 +35,7 @@ function Linkers({ text, live = false }) {
 }
 
 export default function DebateArena() {
+  const t = useT();
   const [game, setGame] = useState(newRound);
   const [stage, setStage] = useState('sort'); // sort | coin | speak
   const [flipping, setFlipping] = useState(false);
@@ -72,7 +75,7 @@ export default function DebateArena() {
     part: '3',
     questionId: topic.id,
     questionText: `Argue ${side.toUpperCase()} the statement: "${topic.statement}" Arguments: ${sideArgs.join(' ')}`,
-    label: `Argue ${side === 'for' ? 'FOR 👍' : 'AGAINST 👎'}`,
+    label: side === 'for' ? t('Argue FOR') : t('Argue AGAINST'),
     prompt: topic.statement,
     table: { for: topic.for, against: topic.against },
     tts: `${topic.statement} Argue ${side}.`,
@@ -81,67 +84,62 @@ export default function DebateArena() {
   };
 
   return (
-    <div>
-      <Link to="/games" className="back">
-        ← Games
-      </Link>
-      <h1>⚔️ Debate Arena</h1>
-
+    <GameShell id="debate" how={t('Round 1: sort the arguments into FOR and AGAINST. Round 2: a coin decides your side. Prepare for 30 seconds, then defend it for 1 minute with linking words.')}>
       {stage === 'sort' && (
-        <div className="card">
-          <p className="muted">Round 1 — Argument Sort. Is each argument FOR or AGAINST the statement?</p>
-          <h2 className="debate-statement">“{topic.statement}”</h2>
-          <div className="sort-list">
+        <section className="gm-stage sp-card">
+          <p className="gm-kicker gm-kicker--coral">{t('Round 1 · Argument sort')}</p>
+          <h2 className="gm-question">“{topic.statement}”</h2>
+          <p className="gm-muted">{t('Is each argument FOR or AGAINST the statement?')}</p>
+          <div className="gm-sort">
             {cards.map((c, i) => {
               const a = answers[i];
               return (
-                <div key={c.t} className={`sort-item ${a ? (a === c.side ? 'sort-item--right' : 'sort-item--wrong') : ''}`}>
+                <div key={c.t} className={`gm-sort__item ${a ? (a === c.side ? 'is-right' : 'is-wrong') : ''}`}>
                   <p>{c.t}</p>
-                  <div className="sort-item__btns">
-                    <button className="btn btn--small btn--for" disabled={!!a} onClick={() => answer(i, 'for')}>
-                      👍 For
-                    </button>
-                    <button className="btn btn--small btn--against" disabled={!!a} onClick={() => answer(i, 'against')}>
-                      👎 Against
-                    </button>
+                  <div className="gm-sort__btns">
+                    <Button kind="secondary" className="gm-for" disabled={!!a} onClick={() => answer(i, 'for')}>
+                      {t('For')}
+                    </Button>
+                    <Button kind="secondary" className="gm-against" disabled={!!a} onClick={() => answer(i, 'against')}>
+                      {t('Against')}
+                    </Button>
                   </div>
-                  {a && <span className="sort-item__mark">{a === c.side ? '✓' : `✗ It’s ${c.side}`}</span>}
+                  {a && <span className="gm-sort__mark">{a === c.side ? '✓' : c.side === 'for' ? t('✗ It’s FOR') : t('✗ It’s AGAINST')}</span>}
                 </div>
               );
             })}
           </div>
           {checked && (
-            <div className="game-result">
-              <div className="stars">
-                {correct}/{cards.length} correct
-              </div>
-              <button className="btn btn--big" onClick={() => setStage('coin')}>
-                Round 2: Debate →
-              </button>
+            <div className="gm-row">
+              <p className="gm-big">{t('{a} of {b} correct', { a: correct, b: cards.length })}</p>
+              <Button icon="arrow-right" iconSide="right" onClick={() => setStage('coin')}>
+                {t('Round 2: debate')}
+              </Button>
             </div>
           )}
-        </div>
+        </section>
       )}
 
       {stage === 'coin' && (
-        <div className="card coin-stage">
-          <p className="muted">Round 2 — The coin decides which side you defend. 30 seconds to prepare, 1 minute to convince the examiner!</p>
-          <div className={`coin ${flipping ? 'coin--flip' : ''}`}>{side ? (side === 'for' ? '👍' : '👎') : '🪙'}</div>
+        <section className="gm-stage sp-card gm-center">
+          <p className="gm-kicker gm-kicker--coral">{t('Round 2 · The coin decides your side')}</p>
+          <div className={`gm-coin ${flipping ? 'is-flipping' : ''} ${side ? `is-${side}` : ''}`} aria-hidden="true">
+            {side ? (side === 'for' ? t('FOR') : t('AGAINST')) : '?'}
+          </div>
           {side ? (
             <>
-              <h2>
-                You argue <span className={side === 'for' ? 'txt-for' : 'txt-against'}>{side.toUpperCase()}</span>!
-              </h2>
-              <button className="btn btn--big" onClick={() => setStage('speak')}>
-                ⚔️ Enter the arena
-              </button>
+              <h2 className="sp-h3">{side === 'for' ? t('You argue FOR!') : t('You argue AGAINST!')}</h2>
+              <p className="gm-muted">{t('30 seconds to prepare, 1 minute to convince the examiner.')}</p>
+              <Button kind="voice" icon="mic" onClick={() => setStage('speak')}>
+                {t('Enter the arena')}
+              </Button>
             </>
           ) : (
-            <button className="btn btn--big" onClick={flip} disabled={flipping}>
-              {flipping ? 'Flipping…' : 'Flip the coin'}
-            </button>
+            <Button onClick={flip} disabled={flipping}>
+              {flipping ? t('Flipping…') : t('Flip the coin')}
+            </Button>
           )}
-        </div>
+        </section>
       )}
 
       {stage === 'speak' && step && (
@@ -149,26 +147,34 @@ export default function DebateArena() {
           key={round}
           steps={[step]}
           mode="game"
-          title={`Argue ${side.toUpperCase()}`}
-          intro={<p>Use linking words: on the one hand, however, moreover, to sum up…</p>}
+          title={side === 'for' ? t('Argue FOR') : t('Argue AGAINST')}
+          intro={<p className="gm-muted">{t('Use linking words: on the one hand, however, moreover, to sum up…')}</p>}
           liveExtra={(text, phase) => <Linkers text={text} live={phase === 'speak'} />}
           renderExtra={(results) => {
-            const t = results[0].row.transcript || '';
-            const used = phrasesUsed(t, DEBATE_LINKERS);
+            const said = results[0].row.transcript || '';
+            const used = phrasesUsed(said, DEBATE_LINKERS);
             const stars = used.length >= 6 ? 3 : used.length >= 4 ? 2 : used.length >= 2 ? 1 : 0;
-            const score = correct * 50 + used.length * 100 + Math.min(countWords(t), 150);
+            const score = correct * 50 + used.length * 100 + Math.min(countWords(said), 150);
             return (
-              <GameResult game="debate" score={score} stars={stars} title={`🔗 ${used.length} linking phrases`} detail={{ topic: topic.id, side, sorted: correct, linkers: used.length }}>
-                <Linkers text={t} />
-                <p>{used.length >= 4 ? 'Persuasive and well organised! 🏆' : 'Organise your ideas with: firstly, moreover, however, to sum up.'}</p>
-                <button className="btn" onClick={restart}>
-                  ⚔️ New debate
-                </button>
+              <GameResult game="debate" score={score} stars={stars} title={t('{n} linking phrases', { n: used.length })} detail={{ topic: topic.id, side, sorted: correct, linkers: used.length }}>
+                <Linkers text={said} />
+                <p className="gm-muted">
+                  {!said
+                    ? t('We could not get the words of your answer, so the linking phrases could not be counted.')
+                    : used.length >= 4
+                      ? t('Persuasive and well organised!')
+                      : t('Organise your ideas with: firstly, moreover, however, to sum up.')}
+                </p>
+                <div className="gm-btns">
+                  <Button icon="refresh" onClick={restart}>
+                    {t('New debate')}
+                  </Button>
+                </div>
               </GameResult>
             );
           }}
         />
       )}
-    </div>
+    </GameShell>
   );
 }

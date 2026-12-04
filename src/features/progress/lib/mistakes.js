@@ -16,6 +16,36 @@ export function categorise(why = '') {
   return CATEGORIES.find((c) => c.words.some((w) => t.includes(w))) || OTHER;
 }
 
+// The 4 groups on the page (design 13). The AI marks each correction with a type; older feedback has
+// no type, so the explanation decides.
+export const GROUPS = [
+  { id: 'grammar', name: 'Grammar', tone: 'rose' },
+  { id: 'words', name: 'Words', tone: 'amber' },
+  { id: 'sounds', name: 'Sounds', tone: 'peach' },
+  { id: 'fluency', name: 'Fluency', tone: 'coral' },
+];
+export function groupOf(type = '', why = '') {
+  const t = String(type).toLowerCase();
+  if (/pronunc|sound/.test(t)) return 'sounds';
+  if (/vocab|word choice|collocation|spelling/.test(t)) return 'words';
+  if (/fluen|filler|linking/.test(t)) return 'fluency';
+  if (t) return 'grammar';
+  const w = String(why).toLowerCase();
+  if (/pronunc|sound|tongue/.test(w)) return 'sounds';
+  if (/filler|linking|pause/.test(w)) return 'fluency';
+  return categorise(why).id === 'words' ? 'words' : 'grammar';
+}
+
+/** Did the student say the right sentence? Most of its words, in any small variation, are enough. */
+export function saidRight(heard, target) {
+  const words = (s) => norm(s).split(' ').filter(Boolean);
+  const want = words(target);
+  if (!want.length) return false;
+  const got = new Set(words(heard));
+  const hit = want.filter((w) => got.has(w)).length;
+  return hit / want.length >= 0.8;
+}
+
 const norm = (s) => s.toLowerCase().replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim();
 
 // Newest first; the same wrong sentence is kept once (with how many times it happened).
@@ -39,6 +69,7 @@ export function collectMistakes(attempts) {
         question: a.question_text,
         date: a.created_at,
         category: categorise(c.why),
+        group: groupOf(c.type, c.why),
         times: 1,
       });
     });

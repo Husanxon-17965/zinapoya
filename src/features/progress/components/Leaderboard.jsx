@@ -58,6 +58,9 @@ export default function Leaderboard() {
         <p className="leaderboard__you">{t('You are #{rank} with {n} pts. Keep going!', { rank: me.rank, n: me.points })}</p>
       )}
       {me && me.points === 0 && <p className="leaderboard__you">{t('You have 0 points this week. Answer one question to get on the board!')}</p>}
+      <Link to="/leaderboard" className="side-card__link">
+        {t('See the full leaderboard')} →
+      </Link>
       <p className="muted small">
         {t('Points: 10 per answer · +5 for Part 2 and 3 · +20 for the daily challenge · game points ÷ 10')}
       </p>
@@ -95,7 +98,7 @@ export function TopThree({ board }) {
           {me.points > 0 ? t('You are #{rank} with {n} pts. Keep going!', { rank: me.rank, n: me.points }) : t('Answer a question to get on the board!')}
         </p>
       )}
-      <Link to="/progress#leaderboard" className="side-card__link">
+      <Link to="/leaderboard" className="side-card__link">
         {t('See leaderboard')} →
       </Link>
     </section>

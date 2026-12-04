@@ -24,6 +24,7 @@ const Welcome = page(() => import('../features/account/pages/Welcome.jsx'));
 const PartPage = page(() => import('../features/speaking/pages/PartPage.jsx'));
 const Practice = page(() => import('../features/speaking/pages/Practice.jsx'));
 const AllQuestions = page(() => import('../features/speaking/pages/AllQuestions.jsx'));
+const Coach = page(() => import('../features/speaking/pages/Coach.jsx'));
 const MockExam = page(() => import('../features/speaking/pages/MockExam.jsx'), 'MockExam');
 const Workout = page(() => import('../features/speaking/pages/MockExam.jsx'), 'Workout');
 const Games = page(() => import('../features/games/pages/Games.jsx'));
@@ -31,16 +32,20 @@ const Roulette = page(() => import('../features/games/pages/Roulette.jsx'));
 const LinkerBingo = page(() => import('../features/games/pages/LinkerBingo.jsx'));
 const StoryBuilder = page(() => import('../features/games/pages/StoryBuilder.jsx'));
 const DebateArena = page(() => import('../features/games/pages/DebateArena.jsx'));
-const Phrases = page(() => import('../features/words/pages/Phrases.jsx'));
 const Quiz = page(() => import('../features/games/pages/Quiz.jsx'));
 const WordSprint = page(() => import('../features/games/pages/WordSprint.jsx'));
 const Pronounce = page(() => import('../features/games/pages/Pronounce.jsx'));
-const Vocab = page(() => import('../features/words/pages/Vocab.jsx'));
-const VocabTopic = page(() => import('../features/words/pages/VocabTopic.jsx'));
+const IdeaWheel = page(() => import('../features/games/pages/IdeaWheel.jsx'));
+const FixSentence = page(() => import('../features/games/pages/FixSentence.jsx'));
+const Shadowing = page(() => import('../features/games/pages/Shadowing.jsx'));
+const SpeedTalk = page(() => import('../features/games/pages/SpeedTalk.jsx'));
+const RapidFire = page(() => import('../features/games/pages/RapidFire.jsx'));
+const PictureDetective = page(() => import('../features/games/pages/PictureDetective.jsx'));
+const Words = page(() => import('../features/words/pages/Words.jsx'));
 const Progress = page(() => import('../features/progress/pages/Progress.jsx'));
-const History = page(() => import('../features/progress/pages/History.jsx'));
 const Profile = page(() => import('../features/account/pages/Profile.jsx'));
 const Mistakes = page(() => import('../features/progress/pages/Mistakes.jsx'));
+const LeaderboardPage = page(() => import('../features/leaderboard/pages/Leaderboard.jsx'));
 const Privacy = page(() => import('../features/account/pages/Privacy.jsx'));
 const Teacher = page(() => import('../features/teacher/pages/Teacher.jsx'));
 const TeacherStudent = page(() => import('../features/teacher/pages/Teacher.jsx'), 'TeacherStudent');
@@ -186,6 +191,7 @@ function Screens() {
             <Route key={a.id} path={areaPath(a.id)} element={<AreaMain areaId={a.id} />} />
           ))}
           <Route path="/questions" element={<AllQuestions />} />
+          <Route path="/coach" element={<Gate why="Log in to talk to the AI coach."><Coach /></Gate>} />
           <Route path="/part/:key" element={<PartPage />} />
           <Route path="/practice/:key/:id" element={<Gate feature="cefr.speaking"><Practice /></Gate>} />
           <Route path="/mock" element={<Gate feature="cefr.mock"><MockExam /></Gate>} />
@@ -205,19 +211,26 @@ function Screens() {
           <Route path="/writing/:part/:id" element={<WritingTask />} />
           <Route path="/games" element={<Games />} />
           <Route path="/games/roulette" element={<Roulette />} />
+          <Route path="/games/wheel" element={<IdeaWheel />} />
+          <Route path="/games/fix" element={<FixSentence />} />
+          <Route path="/games/shadow" element={<Shadowing />} />
+          <Route path="/games/speed" element={<SpeedTalk />} />
+          <Route path="/games/rapid" element={<RapidFire />} />
+          <Route path="/games/detective" element={<PictureDetective />} />
           <Route path="/games/bingo" element={<LinkerBingo />} />
           <Route path="/games/story" element={<StoryBuilder />} />
           <Route path="/games/debate" element={<DebateArena />} />
           <Route path="/games/quiz" element={<Quiz />} />
           <Route path="/games/sprint" element={<WordSprint />} />
           <Route path="/games/pronounce" element={<Pronounce />} />
-          <Route path="/vocab" element={<Vocab />} />
-          <Route path="/vocab/:id" element={<VocabTopic />} />
-          <Route path="/phrases" element={<Phrases />} />
+          <Route path="/vocab" element={<Words />} />
+          <Route path="/vocab/:id" element={<Words />} />
+          <Route path="/phrases" element={<Words />} />
           <Route path="/progress" element={<Gate why="Log in to see your progress."><Progress /></Gate>} />
-          <Route path="/history" element={<Gate why="Log in to see your answers."><History /></Gate>} />
+          <Route path="/history" element={<Navigate to="/progress?view=recordings" replace />} />
           <Route path="/profile" element={<Gate why="Log in to see your profile."><Profile /></Gate>} />
           <Route path="/mistakes" element={<Gate why="Log in to see your mistakes."><Mistakes /></Gate>} />
+          <Route path="/leaderboard" element={<Gate why="Log in to see the leaderboard."><LeaderboardPage /></Gate>} />
           {user && <Route path="/privacy" element={<Privacy inApp />} />}
           <Route path="/teacher" element={<Gate><Teacher /></Gate>} />
           <Route path="/teacher/:id" element={<Gate><TeacherStudent /></Gate>} />

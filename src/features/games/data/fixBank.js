@@ -1,0 +1,38 @@
+// Fix the sentence: common speaking mistakes of Uzbek and Russian speakers at B1–B2.
+// [wrong sentence, correct sentence, short reason]. The game mixes these with the student's own mistakes.
+const raw = [
+  ['He go to school every day.', 'He goes to school every day.', 'With he, she and it, add -s to the verb.'],
+  ['My sister work in a bank.', 'My sister works in a bank.', 'With he, she and it, add -s to the verb.'],
+  ['I am agree with this idea.', 'I agree with this idea.', '“Agree” is a verb. Don’t use “am” with it.'],
+  ['Yesterday I go to the market.', 'Yesterday I went to the market.', 'Yesterday = past simple: went.'],
+  ['Last year I have visited Samarkand.', 'Last year I visited Samarkand.', 'A finished time (last year) needs past simple.'],
+  ['I live here since 2015.', 'I have lived here since 2015.', 'With “since”, use present perfect.'],
+  ['She is more taller than me.', 'She is taller than me.', 'Use “taller” or “more tall”, never both. “Taller” is right.'],
+  ['This is the most good restaurant in the city.', 'This is the best restaurant in the city.', '“Good” → better → the best.'],
+  ['People is very friendly here.', 'People are very friendly here.', '“People” is plural: people are.'],
+  ['I want to give you an advice.', 'I want to give you some advice.', '“Advice” is uncountable: some advice, not an advice.'],
+  ['We need more informations.', 'We need more information.', '“Information” has no plural.'],
+  ['I listen music every evening.', 'I listen to music every evening.', 'Listen TO something.'],
+  ['It depends of the weather.', 'It depends on the weather.', 'Depends ON.'],
+  ['I am interesting in history.', 'I am interested in history.', 'A person is interested. A thing is interesting.'],
+  ['The film was very bored.', 'The film was very boring.', 'The film is boring. You feel bored.'],
+  ['I have 20 years old.', 'I am 20 years old.', 'In English we say: I am … years old.'],
+  ['She explained me the rule.', 'She explained the rule to me.', 'Explain something TO someone.'],
+  ['I didn’t went to the party.', 'I didn’t go to the party.', 'After “didn’t”, use the base verb.'],
+  ['Does he likes football?', 'Does he like football?', 'After “does”, use the base verb.'],
+  ['I am going to home now.', 'I am going home now.', 'Go home, without “to”.'],
+  ['My father is a engineer.', 'My father is an engineer.', 'Use “an” before a vowel sound.'],
+  ['I like the nature very much.', 'I like nature very much.', 'Nature in general: no “the”.'],
+  ['We discussed about the problem.', 'We discussed the problem.', 'Discuss something, no “about”.'],
+  ['If I will have time, I will help you.', 'If I have time, I will help you.', 'After “if”, use present simple for the future.'],
+  ['I am living in Tashkent since five years.', 'I have been living in Tashkent for five years.', 'For a length of time, use “for” and present perfect.'],
+  ['Children should to help their parents.', 'Children should help their parents.', 'After “should”, no “to”.'],
+  ['Everybody have a phone now.', 'Everybody has a phone now.', '“Everybody” takes a singular verb: has.'],
+  ['I made a photo of the mountains.', 'I took a photo of the mountains.', 'We TAKE photos.'],
+  ['He did a mistake in the test.', 'He made a mistake in the test.', 'We MAKE mistakes.'],
+  ['I very like this city.', 'I really like this city.', 'Say “I really like”, not “I very like”.'],
+  ['There is many cars in the city.', 'There are many cars in the city.', 'Many cars = plural: there are.'],
+  ['My English is better than before two years.', 'My English is better than two years ago.', 'Use “ago” for time back from now.'],
+];
+
+export const FIX_BANK = raw.map(([wrong, right, why], i) => ({ id: `fx${i + 1}`, wrong, right, why }));

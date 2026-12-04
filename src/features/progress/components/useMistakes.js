@@ -31,6 +31,10 @@ export function useMistakes() {
   }
 
   const todo = all.filter((m) => !markOf(m.key));
-  const done = all.filter((m) => markOf(m.key));
+  // Fixed ones, newest fix first (fixedAt = when the mark was saved).
+  const done = all
+    .filter((m) => markOf(m.key))
+    .map((m) => ({ ...m, fixedAt: markOf(m.key).created_at || null }))
+    .sort((a, b) => String(b.fixedAt || '').localeCompare(String(a.fixedAt || '')));
   return { ready: marks !== null, all, todo, done, setMastered };
 }

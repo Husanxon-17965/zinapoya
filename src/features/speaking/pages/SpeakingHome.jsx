@@ -425,7 +425,7 @@ function TopSpeakers() {
         <h2 id="hub-top" className="sp-h3">
           {t('This week’s top speakers')}
         </h2>
-        <Link to="/progress#leaderboard" className="hub-link">
+        <Link to="/leaderboard" className="hub-link">
           {t('Full board')}
         </Link>
       </div>

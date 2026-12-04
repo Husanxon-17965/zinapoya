@@ -130,6 +130,14 @@
   transform: translateY(-1px);
   box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--sp-coral) 75%, transparent);
 }
+.sp-ibtn--ghost {
+  background: transparent;
+  color: var(--sp-muted);
+}
+.sp-ibtn--ghost:hover {
+  background: var(--sp-bg-soft);
+  color: var(--sp-text);
+}
 .sp-ibtn--green {
   background: var(--sp-btn-fill);
   color: var(--sp-on-green);

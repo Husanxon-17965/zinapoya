@@ -1,0 +1,309 @@
+/* 15 · AI coach chat (Coach.jsx). */
+.main:has(.co) {
+  max-width: var(--sp-content);
+  padding: 28px 32px 40px;
+}
+.co {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 20px;
+  height: calc(100vh - 200px);
+  min-height: 520px;
+  font-family: var(--sp-font);
+  color: var(--sp-text);
+}
+.co h1,
+.co h2,
+.co p {
+  margin: 0;
+}
+
+/* Chat list */
+.co-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 14px;
+}
+.sp .co-new {
+  width: 100%;
+}
+.co-list {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+.co-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.co-group h2 {
+  padding: 0 10px 4px;
+  color: var(--sp-muted);
+  font: 700 12px/16px var(--sp-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.co-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+}
+.co-item:hover {
+  background: var(--sp-bg-soft);
+}
+.co-item.is-on {
+  background: var(--sp-green-tint);
+}
+.co-item__open {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 10px;
+  border: 0;
+  background: none;
+  color: var(--sp-text-2);
+  font: 500 15px/20px var(--sp-font);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.co-item.is-on .co-item__open {
+  color: var(--sp-text);
+  font-weight: 600;
+}
+.co-item__open:focus-visible {
+  outline: 2px solid var(--sp-green);
+  border-radius: 12px;
+}
+.sp .co-item__del {
+  opacity: 0;
+  margin-right: 4px;
+}
+.co-item:hover .co-item__del,
+.co-item:focus-within .co-item__del {
+  opacity: 1;
+}
+.co-empty {
+  padding: 6px 10px;
+  color: var(--sp-muted);
+  font-size: 14px;
+}
+.co-talk {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--sp-coral) 35%, transparent);
+  background: var(--sp-coral-tint);
+}
+.co-talk h2 {
+  font: 700 15px/20px var(--sp-font);
+}
+.co-talk p {
+  color: var(--sp-text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+.co-talk .sp-btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+/* Chat */
+.co-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.co-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--sp-line);
+}
+.co-head p {
+  color: var(--sp-muted);
+  font-size: 14px;
+}
+.co-head__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--sp-green);
+  color: var(--sp-on-green);
+}
+.sp .co-head__list,
+.sp .co-close {
+  display: none;
+}
+.co-msgs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+.co-hello {
+  margin: auto;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 460px;
+  text-align: center;
+  color: var(--sp-text-2);
+}
+.co-hello__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--sp-green-tint);
+  color: var(--sp-green-text);
+}
+.co-hello .sp-anscard {
+  text-align: left;
+}
+.co-user {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+.co .sp-msg--ai {
+  align-items: flex-start;
+}
+.co-ai {
+  display: grid;
+  gap: 6px;
+}
+.co-ai p {
+  margin: 0;
+}
+.co-ai .bubble__li {
+  padding-left: 6px;
+}
+.co-ai .bubble__gap {
+  height: 4px;
+}
+.co-try {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--sp-green-line);
+  background: var(--sp-green-tint);
+}
+.co-try p {
+  flex: 1;
+  color: var(--sp-text);
+}
+.co-try .sp-btn {
+  flex: none;
+}
+.co-ai__listen {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--sp-muted);
+  font: 500 13px/18px var(--sp-font);
+  cursor: pointer;
+}
+.co-ai__listen:hover {
+  color: var(--sp-text);
+}
+.co-listening {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-coral-text);
+  font-weight: 600;
+}
+.co-listening__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sp-coral);
+  animation: spx-blink 1.2s ease-in-out infinite;
+}
+.co-error {
+  margin: 0 22px 10px;
+}
+.co-compose {
+  padding: 14px 22px 18px;
+  border-top: 1px solid var(--sp-line);
+}
+
+/* The floating coach button is not needed on the coach page. */
+.sp-app:has(.co) .coach-fab,
+.sp-app:has(.co) .coach {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .main:has(.co) {
+    padding: 12px 12px 84px;
+  }
+  .co {
+    grid-template-columns: minmax(0, 1fr);
+    /* Room for the top bar and the bottom tab bar. */
+    height: calc(100dvh - 215px);
+    min-height: 420px;
+  }
+  .sp .co-close {
+    display: grid;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .co-side.is-open .co-new {
+    width: calc(100% - 52px);
+  }
+  /* The chat list slides in over the chat. */
+  .co-side {
+    display: none;
+  }
+  .co-side.is-open {
+    display: flex;
+    position: fixed;
+    z-index: 70;
+    inset: 70px 12px 84px;
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  }
+  .sp .co-head__list {
+    display: grid;
+  }
+  .co-head,
+  .co-msgs,
+  .co-compose {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .co-try {
+    flex-wrap: wrap;
+  }
+}

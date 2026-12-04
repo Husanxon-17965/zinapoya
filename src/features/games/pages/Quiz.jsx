@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { VOCAB, findTopic } from '../../words/data/vocab.js';
-import { pick, shuffle } from '../../../shared/lib/steps.js';
+import { shuffle } from '../../../shared/lib/steps.js';
 import { findTerm } from '../../../shared/lib/text.js';
 import { sfx } from '../../../shared/lib/sound.js';
 import { speak } from '../../../shared/lib/speech.js';
-import Confetti from '../../../shared/components/Confetti.jsx';
-import { useApp } from '../../../app/state.jsx';
+import GameShell from '../components/GameShell.jsx';
+import { useT } from '../../../i18n/index.js';
+import { Button, Chip, IconButton } from '../../speaking/ui/controls.jsx';
+import SpIcon from '../../speaking/ui/Icon.jsx';
+import GameResult from '../components/GameResult.jsx';
 
 const QUESTIONS = 10;
 const SECONDS = 15;
@@ -76,8 +79,8 @@ function multiplier(streak) {
 }
 
 export default function Quiz() {
+  const t = useT();
   const [params] = useSearchParams();
-  const { addGameScore } = useApp();
   const [topicId, setTopicId] = useState(params.get('topic') || '');
   const [stage, setStage] = useState('menu'); // menu | play | end
   const [qs, setQs] = useState([]);
@@ -89,8 +92,7 @@ export default function Quiz() {
   const [streak, setStreak] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [popup, setPopup] = useState(null);
-  const [best, setBest] = useState(0);
-  const [confetti, setConfetti] = useState(0);
+  const [games, setGames] = useState(0);
   const timer = useRef(null);
 
   const q = qs[i];
@@ -106,6 +108,7 @@ export default function Quiz() {
     setCorrect(0);
     setPicked(null);
     setLeft(SECONDS);
+    setGames((n) => n + 1);
     setStage('play');
   }
 
@@ -144,24 +147,14 @@ export default function Quiz() {
     } else {
       setStreak(0);
       setLives((l) => l - 1);
-      setPopup({ text: option === '__timeout__' ? '⏰ Time!' : '💔', good: false, key: Date.now() });
+      setPopup({ text: option === '__timeout__' ? t('Time!') : '−1', good: false, key: Date.now() });
       sfx('wrong');
     }
   }
 
-  async function next() {
-    const outOfLives = lives <= 0;
-    if (i + 1 >= qs.length || outOfLives) {
+  function next() {
+    if (i + 1 >= qs.length || lives <= 0) {
       setStage('end');
-      const prevBest = await addGameScore('quiz', score, { topic: topicId || 'all', correct, total: qs.length });
-      setBest(prevBest);
-      if (score > prevBest && score > 0) {
-        sfx('win');
-        setConfetti(Date.now());
-      } else if (correct >= 7) {
-        sfx('win');
-        setConfetti(Date.now());
-      } else sfx(correct >= 4 ? 'star' : 'lose');
       return;
     }
     sfx('click');
@@ -172,123 +165,122 @@ export default function Quiz() {
   const stars = useMemo(() => (correct >= 9 ? 3 : correct >= 6 ? 2 : correct >= 3 ? 1 : 0), [correct]);
 
   return (
-    <div className="quiz">
-      <Confetti fire={confetti} />
-      <Link to="/games" className="back">
-        ← Games
-      </Link>
-
-      {stage === 'menu' && (
-        <div className="card quiz-menu">
-          <div className="quiz-menu__logo">🎯</div>
-          <h1>Viktorina</h1>
-          <p className="muted">
-            {QUESTIONS} questions · {SECONDS} seconds each · {LIVES} lives. Answer quickly for bonus points and keep a streak going for a combo of up to ×3!
-          </p>
-          <h4>Choose a topic</h4>
-          <div className="filters filters--center">
-            <button className={`filter ${!topicId ? 'filter--on' : ''}`} onClick={() => { sfx('click'); setTopicId(''); }}>
-              🌈 All topics
-            </button>
-            {VOCAB.map((t) => (
-              <button key={t.id} className={`filter ${topicId === t.id ? 'filter--on' : ''}`} onClick={() => { sfx('click'); setTopicId(t.id); }}>
-                {t.emoji} {t.title}
-              </button>
-            ))}
-          </div>
-          <button className="btn btn--big btn--play" onClick={start}>
-            ▶ Play
-          </button>
-          {topic && (
-            <p className="muted small">
-              Want to revise first? <Link to={`/vocab/${topic.id}`}>Open {topic.title} words</Link>
-            </p>
-          )}
-        </div>
-      )}
-
-      {stage === 'play' && q && (
-        <div className="card quiz-play">
-          <div className="quiz-hud">
-            <span className="quiz-hud__lives">{'❤️'.repeat(Math.max(0, lives))}{'🖤'.repeat(LIVES - Math.max(0, lives))}</span>
-            <span className="quiz-hud__q">
-              {i + 1}/{qs.length}
-            </span>
-            <span className="quiz-hud__score">⭐ {score}</span>
-          </div>
-          <div className="quiz-timer">
-            <span style={{ width: `${(left / SECONDS) * 100}%`, background: left <= 5 ? 'var(--bad)' : 'var(--good)' }} />
-          </div>
-          {streak >= 3 && <div className="combo">🔥 Combo ×{multiplier(streak)}</div>}
-
-          <div className="quiz-q">
-            <span className="quiz-q__emoji">{q.emoji}</span>
-            <small>{q.title}</small>
-            <h2>{q.prompt}</h2>
-            {popup && (
-              <span key={popup.key} className={`score-pop ${popup.good ? 'score-pop--good' : 'score-pop--bad'}`}>
-                {popup.text}
-              </span>
-            )}
-          </div>
-
-          <div className="quiz-options">
-            {q.options.map((o, n) => {
-              const state = picked === null ? '' : o === q.answer ? 'right' : o === picked ? 'wrong' : 'dim';
-              return (
-                <button key={o} className={`quiz-option quiz-option--${state}`} disabled={picked !== null} onClick={() => choose(o)}>
-                  <span className="quiz-option__key">{'ABCD'[n]}</span> {o}
-                </button>
-              );
-            })}
-          </div>
-
-          {picked !== null && (
-            <div className="quiz-explain">
-              <p>
-                {picked === q.answer ? '✅ Correct!' : `❌ The answer is “${q.answer}”.`}{' '}
-                <span className="muted">e.g. {q.explain}</span>
-                <button className="icon-btn" onClick={() => speak(q.explain)} title="Listen">
-                  🔊
-                </button>
-              </p>
-              <button className="btn" onClick={next}>
-                {i + 1 >= qs.length || lives <= 0 ? 'See results 🏁' : 'Next →'}
-              </button>
+    <GameShell id="quiz">
+      <div className="quiz">
+        {stage === 'menu' && (
+          <section className="gm-stage sp-card">
+            <p className="gm-big">{t('{q} questions · {s} seconds each · {l} lives', { q: QUESTIONS, s: SECONDS, l: LIVES })}</p>
+            <p className="gm-muted">{t('Answer quickly for bonus points. Three right in a row starts a combo, up to ×3!')}</p>
+            <p className="gm-kicker">{t('Choose a topic')}</p>
+            <div className="gm-chiprow">
+              <Chip selected={!topicId} onClick={() => setTopicId('')}>
+                {t('All topics')}
+              </Chip>
+              {VOCAB.map((tp) => (
+                <Chip key={tp.id} selected={topicId === tp.id} onClick={() => setTopicId(tp.id)}>
+                  {t(tp.title.split(/ & |, /)[0])}
+                </Chip>
+              ))}
             </div>
-          )}
-        </div>
-      )}
+            <div className="gm-btns">
+              <Button icon="play" onClick={start}>
+                {t('Play')}
+              </Button>
+              {topic && (
+                <Button kind="secondary" icon="book" to={`/vocab/${topic.id}`}>
+                  {t('Revise the words first')}
+                </Button>
+              )}
+            </div>
+          </section>
+        )}
 
-      {stage === 'end' && (
-        <div className="card quiz-end">
-          <div className="stars stars--big">
-            {[0, 1, 2].map((n) => (
-              <span key={n} className={n < stars ? 'on' : ''} style={{ animationDelay: `${n * 0.25}s` }}>
-                ★
+        {stage === 'play' && q && (
+          <section className="gm-stage sp-card quiz-play">
+            <div className="gm-row">
+              <div className="gm-hearts" aria-label={t('{n} lives left', { n: Math.max(0, lives) })}>
+                {Array.from({ length: LIVES }, (_, n) => (
+                  <span key={n} className={n < lives ? 'is-on' : ''}>
+                    <SpIcon name="heart" size={22} />
+                  </span>
+                ))}
+              </div>
+              <span className="gm-kicker">
+                {i + 1} / {qs.length}
               </span>
-            ))}
-          </div>
-          <h1>{lives <= 0 ? 'Game over!' : stars === 3 ? 'Amazing! 🏆' : stars === 2 ? 'Great job! 🎉' : 'Good try! 💪'}</h1>
-          <p className="quiz-end__score">{score} points</p>
-          <p>
-            {correct} correct out of {Math.min(i + 1, qs.length)} {lives <= 0 ? '(no lives left)' : ''} {score > best && score > 0 ? '· 🥇 New personal record!' : best > 0 ? `· Your best: ${best}` : ''}
-          </p>
-          <div className="again">
-            <button className="btn btn--big btn--play" onClick={start}>
-              🔁 Play again
-            </button>
-            <button className="btn btn--ghost" onClick={() => setStage('menu')}>
-              Change topic
-            </button>
-            {topic && (
-              <Link className="btn btn--ghost" to={`/vocab/${topic.id}`}>
-                📚 Revise words
-              </Link>
+              <span className="gm-score sp-num">
+                {score} {t('pts')}
+              </span>
+            </div>
+            <div className="gm-bar" aria-hidden="true">
+              <span style={{ width: `${(left / SECONDS) * 100}%`, background: left <= 5 ? 'var(--sp-coral)' : undefined }} />
+            </div>
+            {streak >= 3 && <p className="gm-combo">{t('Combo ×{n}', { n: multiplier(streak) })}</p>}
+
+            <div className="quiz-q">
+              <small className="gm-kicker gm-kicker--coral">{t(q.title)}</small>
+              <h2 className="gm-question">{q.prompt}</h2>
+              {popup && (
+                <span key={popup.key} className={`score-pop ${popup.good ? 'score-pop--good' : 'score-pop--bad'}`}>
+                  {popup.text}
+                </span>
+              )}
+            </div>
+
+            <div className="gm-options">
+              {q.options.map((o, n) => {
+                const state = picked === null ? '' : o === q.answer ? 'is-right' : o === picked ? 'is-wrong' : 'is-dim';
+                return (
+                  <button key={o} type="button" className={`gm-option ${state}`} disabled={picked !== null} onClick={() => choose(o)}>
+                    <span className="gm-option__key">{'ABCD'[n]}</span> {o}
+                  </button>
+                );
+              })}
+            </div>
+
+            {picked !== null && (
+              <div className="gm-answer">
+                <p className={`gm-verdict ${picked === q.answer ? 'is-right' : 'is-wrong'}`}>{picked === q.answer ? `✓ ${t('Correct!')}` : t('The answer is “{a}”.', { a: q.answer })}</p>
+                <p className="gm-sentence gm-sentence--ok">
+                  “{q.explain}”
+                  <IconButton icon="speaker" kind="ghost" size={34} label={t('Listen')} onClick={() => speak(q.explain)} />
+                </p>
+                <div className="gm-btns">
+                  <Button icon="arrow-right" iconSide="right" onClick={next}>
+                    {i + 1 >= qs.length || lives <= 0 ? t('See results') : t('Next')}
+                  </Button>
+                </div>
+              </div>
             )}
-          </div>
-        </div>
-      )}
-    </div>
+          </section>
+        )}
+
+        {stage === 'end' && (
+          <GameResult
+            key={games}
+            game="quiz"
+            score={score}
+            stars={stars}
+            title={lives <= 0 ? t('Game over!') : stars === 3 ? t('Amazing!') : stars === 2 ? t('Great job!') : t('Good try!')}
+            detail={{ topic: topicId || 'all', correct, total: qs.length }}
+          >
+            <p className="gm-muted">{t('{a} correct out of {b}', { a: correct, b: Math.min(i + 1, qs.length) })}</p>
+            <div className="gm-btns">
+              <Button icon="refresh" onClick={start}>
+                {t('Play again')}
+              </Button>
+              <Button kind="secondary" onClick={() => setStage('menu')}>
+                {t('Change topic')}
+              </Button>
+              {topic && (
+                <Button kind="secondary" icon="book" to={`/vocab/${topic.id}`}>
+                  {t('Revise words')}
+                </Button>
+              )}
+            </div>
+          </GameResult>
+        )}
+      </div>
+    </GameShell>
   );
 }

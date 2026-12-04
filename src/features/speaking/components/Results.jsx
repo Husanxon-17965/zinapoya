@@ -2,7 +2,7 @@
 // Each answer is written down by the AI (transcriber), then marked by the AI coach automatically,
 // so the score appears on its own a few seconds after the test. Everything stays saved in History.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useT } from '../../../i18n/index.js';
 import { aiEnabled, api } from '../../../shared/lib/api.js';
 import { useApp } from '../../../app/state.jsx';
@@ -27,7 +27,6 @@ const clock = (s) => {
 };
 const levelName = (t, id) => (id === 'below' ? t('Below B1') : id);
 const isSaved = (row) => !row.saving && !/^(unsaved|guest)/.test(String(row.id));
-const openCoach = (text) => window.dispatchEvent(new CustomEvent('zp-open-coach', { detail: { text } }));
 
 // Local demo only (no AI there): `localStorage.zp_fake_ai = 1` makes up marks so the screen can be checked.
 const FAKE_AI = import.meta.env.DEV && !aiEnabled && typeof localStorage !== 'undefined' && localStorage.getItem('zp_fake_ai') === '1';
@@ -124,6 +123,9 @@ function useMarking(row, index) {
 
 export default function Results({ results, steps, mode, onAgain }) {
   const t = useT();
+  const navigate = useNavigate();
+  // The AI coach page, with the question ready (and the answer attached when there is one).
+  const openCoach = (text, attemptId) => navigate('/coach', { state: { text, attemptId } });
   const { attempts } = useApp() || {};
   // Fresh copies: answers gain their text and marks while this page is open.
   const rows = results.map((r) => attempts?.find((a) => a.id === r.row.id) || r.row);
@@ -354,9 +356,12 @@ export default function Results({ results, steps, mode, onAgain }) {
 
 /* ---------- One answer (accordion) ---------- */
 
-function AnswerCard({ row, step, index, n, defaultOpen }) {
+/** One answer. `bare` = just the opened inside, for lists that draw their own row (My recordings). */
+export function AnswerCard({ row, step, index, n, defaultOpen, bare = false }) {
   const t = useT();
-  const [open, setOpen] = useState(defaultOpen);
+  const navigate = useNavigate();
+  const [isOpen, setOpen] = useState(defaultOpen);
+  const open = bare || isOpen;
   const [tab, setTab] = useState('yours');
   const marking = useMarking(row, index);
   const url = useRecordingUrl(row, open);
@@ -379,7 +384,8 @@ function AnswerCard({ row, step, index, n, defaultOpen }) {
   const summary = fb?.summary ? fb.summary.split(/(?<=[.!?])\s/)[0] : status;
 
   return (
-    <article className={`rs-a sp-card ${open ? 'is-open' : ''}`}>
+    <article className={bare ? 'rs-a rs-a--bare' : `rs-a sp-card ${open ? 'is-open' : ''}`}>
+      {!bare && (
       <button type="button" className="rs-a__head" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>
         <span className="rs-a__q">
           <small>Q</small>
@@ -404,6 +410,7 @@ function AnswerCard({ row, step, index, n, defaultOpen }) {
         </span>
         <SpIcon name="chevron-down" size={20} className="rs-a__chev" />
       </button>
+      )}
 
       {open && (
         <div className="rs-a__body" id={bodyId}>
@@ -441,7 +448,7 @@ function AnswerCard({ row, step, index, n, defaultOpen }) {
 
           <div className="rs-a__foot">
             {fb && aiEnabled && (
-              <Button kind="secondary" icon="sparkle" onClick={() => openCoach(t('Why did I get {score}/75 for “{q}”? How can I improve it?', { score: s, q: step?.prompt || row.question_text }))}>
+              <Button kind="secondary" icon="sparkle" onClick={() => navigate('/coach', { state: { text: t('Why did I get {score}/75? How can I improve this answer?', { score: s }), attemptId: row.id } })}>
                 {t('AI feedback')}
               </Button>
             )}

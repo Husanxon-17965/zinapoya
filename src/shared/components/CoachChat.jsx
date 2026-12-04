@@ -34,7 +34,7 @@ function load(cfg) {
 const bold = (line) => line.split(/(\*\*[^*]+\*\*)/g).map((part, j) => (part.startsWith('**') && part.endsWith('**') ? <b key={j}>{part.slice(2, -2)}</b> : part));
 
 // Turn **bold**, "- " bullets, "1." lists, ### headings and line breaks into simple formatting.
-function Formatted({ text }) {
+export function Formatted({ text }) {
   return text
     .split('\n')
     .filter((line, i, all) => line.trim() || (i > 0 && all[i - 1].trim()))

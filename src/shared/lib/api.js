@@ -2,6 +2,8 @@
 // "local demo mode" that keeps everything in this browser so the site still works.
 import { blobToDataUrl } from './image.js';
 import { weeklyPoints } from './progress.js';
+import { recordingsToDrop } from './recordings.js';
+import { buildBoard } from '../../features/leaderboard/lib/board.js';
 
 const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -18,7 +20,6 @@ const loadSupabase = () =>
     return supabase;
   }));
 
-const MAX_RECORDINGS = 30;
 const uuid = () => crypto.randomUUID();
 
 /* ------------------------------------------------------------------ */
@@ -272,6 +273,17 @@ remote.weeklyLeaderboard = async () => {
 };
 
 // Public usage numbers for the main page (works logged-out). Returns zeros if not set up yet.
+// Leaderboard page (screen 14). Until supabase/migrations/13_speaking_leaderboard.sql is run, falls back
+// to the old weekly board (no streaks, levels or moves; "this week" only).
+remote.speakingLeaderboard = async (period = 'week') => {
+  const { data, error } = await supabase.rpc('speaking_leaderboard', { p_period: period });
+  if (!error) return { rows: data || [], full: true };
+  const missing = error.code === 'PGRST202' || /speaking_leaderboard/i.test(error.message || '');
+  if (!missing) throw error;
+  if (period !== 'week') return { rows: [], full: false };
+  return { rows: await remote.weeklyLeaderboard(), full: false };
+};
+
 remote.publicStats = async () => {
   const { data, error } = await supabase.rpc('public_stats');
   if (error) {
@@ -504,15 +516,11 @@ async function removeOldAvatars(uid, keep) {
   if (old.length) await supabase.storage.from('avatars').remove(old);
 }
 
-// Keep only the newest MAX_RECORDINGS recordings so storage stays small.
+// Storage stays small: keep the newest 30 recordings plus the first answer to each question
+// (shared/lib/recordings.js). Scores and transcripts are never deleted.
 async function pruneRecordings(uid) {
-  const { data } = await supabase
-    .from('attempts')
-    .select('id, recording_path')
-    .eq('user_id', uid)
-    .not('recording_path', 'is', null)
-    .order('created_at', { ascending: false });
-  const old = (data || []).slice(MAX_RECORDINGS);
+  const { data } = await supabase.from('attempts').select('id, recording_path, question_id, created_at').eq('user_id', uid).order('created_at', { ascending: true });
+  const old = recordingsToDrop(data || []);
   if (!old.length) return;
   await supabase.storage.from('recordings').remove(old.map((a) => a.recording_path));
   await supabase.from('attempts').update({ recording_path: null }).in('id', old.map((a) => a.id));
@@ -632,8 +640,7 @@ const local = {
       row.recording_path = row.id;
     }
     const all = [row, ...ls.get(attemptsKey(), [])];
-    const withRec = all.filter((a) => a.recording_path);
-    for (const a of withRec.slice(MAX_RECORDINGS)) {
+    for (const a of recordingsToDrop(all)) {
       await idbDo('readwrite', (s) => s.delete(a.recording_path));
       a.recording_path = null;
     }
@@ -747,6 +754,11 @@ local.weeklyLeaderboard = async () => {
   return rows
     .map((r, i) => ({ ...r, rank: rows.findIndex((x) => x.points === r.points) + 1, pos: i + 1, is_me: r.user_id === me }))
     .filter((r) => (r.pos <= 10 && r.points > 0) || r.is_me);
+};
+
+local.speakingLeaderboard = async (period = 'week') => {
+  const users = localStudents().map((u) => ({ ...u, attempts: ls.get(`su_attempts_${u.id}`, []), games: ls.get(`su_games_${u.id}`, []) }));
+  return { rows: buildBoard(users, ls.get('su_session', ''), period), full: true };
 };
 
 local.savePushSubscription = async () => {

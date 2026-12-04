@@ -7,7 +7,7 @@ import { AREAS } from '../../../shared/data/areas.js';
 import { computeStats, levelFromScore, overallScore } from '../../../shared/lib/progress.js';
 import Avatar from '../../../shared/components/Avatar.jsx';
 import AnswerReview from '../../speaking/components/AnswerReview.jsx';
-import { Calendar, PartBars, ScoreChart } from '../../progress/pages/Progress.jsx';
+import { Calendar, PartBars, ScoreChart } from '../../progress/components/legacyCharts.jsx';
 
 const SITE_URL = 'https://zinapoya.vercel.app';
 

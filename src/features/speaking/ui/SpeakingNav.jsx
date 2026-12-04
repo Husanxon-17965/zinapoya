@@ -22,14 +22,14 @@ const SECTIONS = [
   { id: 'listening', label: 'Listening', to: null },
 ];
 
-/** Opens the AI coach (the chat panel lives in shared/components/CoachChat.jsx). */
+/** Event that opens the small coach panel (shared/components/CoachChat.jsx); the tab opens the /coach page. */
 export const OPEN_COACH = 'zp-open-coach';
-const openCoach = () => window.dispatchEvent(new Event(OPEN_COACH));
 
 // Which tab is lit for this page.
 function activeTab(pathname, hash) {
-  if (pathname === '/progress' && hash === '#leaderboard') return 'leaderboard';
+  if (pathname === '/leaderboard' || (pathname === '/progress' && hash === '#leaderboard')) return 'leaderboard';
   if (['/progress', '/history', '/mistakes'].includes(pathname)) return 'progress';
+  if (pathname === '/coach') return 'ai';
   if (pathname === '/games' || pathname.startsWith('/games/')) return 'games';
   if (pathname === '/vocab' || pathname.startsWith('/vocab/') || pathname === '/phrases') return 'words';
   return 'practice';
@@ -43,9 +43,9 @@ function useTabs() {
     { id: 'words', icon: 'book', label: 'Words', to: '/vocab' },
   ];
   // The coach, the leaderboard and progress need an account.
-  if (user && aiEnabled) tabs.push({ id: 'ai', icon: 'sparkle', label: 'AI coach', onClick: openCoach });
+  if (user && aiEnabled) tabs.push({ id: 'ai', icon: 'sparkle', label: 'AI coach', to: '/coach' });
   if (user) {
-    tabs.push({ id: 'leaderboard', icon: 'podium', label: 'Leaderboard', to: '/progress#leaderboard' });
+    tabs.push({ id: 'leaderboard', icon: 'podium', label: 'Leaderboard', to: '/leaderboard' });
     tabs.push({ id: 'progress', icon: 'trending-up', label: 'Progress', to: '/progress' });
   }
   return tabs;

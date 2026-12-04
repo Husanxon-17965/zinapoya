@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { VOCAB, findTopic } from '../../words/data/vocab.js';
 import { shuffle } from '../../../shared/lib/steps.js';
 import { listenOnce, recognitionSupported, speak } from '../../../shared/lib/speech.js';
 import { checkSaid, TRICKY, words } from '../lib/pronounce.js';
 import { sfx } from '../../../shared/lib/sound.js';
 import GameResult from '../components/GameResult.jsx';
+import GameShell from '../components/GameShell.jsx';
 import { translate, useT } from '../../../i18n/index.js';
 
 const ROUND = 8;
@@ -202,12 +203,8 @@ export default function Pronounce() {
   const setName = round ? t(round.setId === 'tricky' ? 'Tricky sounds' : findTopic(round.setId)?.title || '') : '';
 
   return (
-    <div className="pron">
-      <Link to="/games" className="back">
-        ← {t('Games')}
-      </Link>
-      <h1>🗣️ Say It Right</h1>
-      <p className="muted">{t('Listen, say it, and see which words the computer understood. Clear words help you get a better exam score!')}</p>
+    <GameShell id="pronounce" how={t('Listen, say it, and see which words the computer understood. Clear words help you get a better exam score!')}>
+      <div className="pron">
 
       {!supported && (
         <p className="notice notice--warn">
@@ -249,6 +246,7 @@ export default function Pronounce() {
           </div>
         </GameResult>
       )}
-    </div>
+      </div>
+    </GameShell>
   );
 }

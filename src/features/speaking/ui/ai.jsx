@@ -98,10 +98,16 @@ export function ChatAnswerCard({ meta, question, score, max = 25, onPlay }) {
   );
 }
 
-/** Chips row + message box + mic (coral) + send (green). onSend(text). */
-export function ChatComposer({ chips = [], onSend, onMic, disabled = false, placeholder }) {
+/**
+ * Chips row + message box + mic (coral) + send (green). onSend(text).
+ * Pass value + onChange to control the text from outside (a question handed over, voice typing).
+ * micOn: the mic is listening (it turns solid coral).
+ */
+export function ChatComposer({ chips = [], onSend, onMic, micOn = false, disabled = false, placeholder, value, onChange }) {
   const t = useT();
-  const [text, setText] = useState('');
+  const [own, setOwn] = useState('');
+  const text = value ?? own;
+  const setText = onChange || setOwn;
   const send = (value) => {
     const v = (value ?? text).trim();
     if (!v || disabled) return;
@@ -134,7 +140,16 @@ export function ChatComposer({ chips = [], onSend, onMic, disabled = false, plac
           aria-label={placeholder || t('Message AI coach')}
           disabled={disabled}
         />
-        {onMic && <IconButton icon="mic" label={t('Send a voice message')} className="sp-composer__mic" onClick={onMic} disabled={disabled} />}
+        {onMic && (
+          <IconButton
+            icon="mic"
+            label={micOn ? t('Stop listening') : t('Speak instead of typing')}
+            className={`sp-composer__mic ${micOn ? 'is-on' : ''}`}
+            onClick={onMic}
+            disabled={disabled}
+            aria-pressed={micOn}
+          />
+        )}
         <IconButton icon="arrow-right" label={t('Send')} kind="green" type="submit" disabled={disabled || !text.trim()} />
       </form>
     </div>

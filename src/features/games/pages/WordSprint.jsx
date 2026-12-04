@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import ExamRunner from '../../speaking/components/ExamRunner.jsx';
-import Confetti from '../../../shared/components/Confetti.jsx';
 import { VOCAB, findTopic } from '../../words/data/vocab.js';
 import { pick, shuffle } from '../../../shared/lib/steps.js';
 import { saidWord } from '../../../shared/lib/text.js';
 import { sfx } from '../../../shared/lib/sound.js';
 import { countWords } from '../../speaking/lib/metrics.js';
-import { useApp } from '../../../app/state.jsx';
+import GameResult from '../components/GameResult.jsx';
+import GameShell from '../components/GameShell.jsx';
+import { Button, Chip } from '../../speaking/ui/controls.jsx';
+import { useT } from '../../../i18n/index.js';
 
 const TARGETS = 9;
 
@@ -32,6 +34,7 @@ function newRound(topicId) {
 
 // Word chips that light up (with a pop) as the student says them.
 function SprintBoard({ targets, text, live }) {
+  const t = useT();
   const hits = targets.filter((w) => saidWord(text, w.word)).map((w) => w.word);
   const prev = useRef(new Set());
   useEffect(() => {
@@ -46,7 +49,7 @@ function SprintBoard({ targets, text, live }) {
   return (
     <div className="sprint">
       <div className="sprint__score">
-        <strong>{hits.length}</strong>/{targets.length} words · ⭐ {hits.length * 100}
+        <strong>{hits.length}</strong>/{targets.length} · {hits.length * 100} {t('pts')}
       </div>
       <div className="sprint__chips">
         {targets.map((w) => {
@@ -63,57 +66,29 @@ function SprintBoard({ targets, text, live }) {
 }
 
 function SprintResult({ round, transcript, onAgain }) {
-  const { addGameScore } = useApp();
-  const [best, setBest] = useState(null);
-  const [confetti, setConfetti] = useState(0);
+  const t = useT();
   const hits = round.targets.filter((w) => saidWord(transcript, w.word));
   const words = countWords(transcript);
   const score = hits.length * 100 + Math.min(words, 150) * 2;
-  const saved = useRef(false);
-
-  useEffect(() => {
-    if (saved.current) return;
-    saved.current = true;
-    addGameScore('sprint', score, { topic: round.topic.id, hits: hits.length, words }).then((b) => {
-      setBest(b);
-      if (hits.length >= 5 || (score > b && score > 0)) {
-        sfx('win');
-        setConfetti(Date.now());
-      } else sfx(hits.length >= 3 ? 'star' : 'lose');
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const stars = hits.length >= 7 ? 3 : hits.length >= 5 ? 2 : hits.length >= 2 ? 1 : 0;
   return (
-    <div className="card game-result">
-      <Confetti fire={confetti} />
-      <div className="stars stars--big">
-        {[0, 1, 2].map((n) => (
-          <span key={n} className={n < stars ? 'on' : ''} style={{ animationDelay: `${n * 0.25}s` }}>
-            ★
-          </span>
-        ))}
-      </div>
-      <h2>{score} points</h2>
-      <p>
-        You used <strong>{hits.length}</strong> of {round.targets.length} topic words and said {words} words in total.
-        {best !== null && (score > best && score > 0 ? ' 🥇 New personal record!' : best > 0 ? ` Your best: ${best}.` : '')}
-      </p>
+    <GameResult game="sprint" score={score} stars={stars} title={t('{a} of {b} topic words', { a: hits.length, b: round.targets.length })} detail={{ topic: round.topic.id, hits: hits.length, words }}>
+      <p className="gm-muted">{transcript ? t('You said {n} words in total.', { n: words }) : t('We could not get the words of your answer, so the topic words could not be counted.')}</p>
       <SprintBoard targets={round.targets} text={transcript} live={false} />
-      <div className="again">
-        <button className="btn" onClick={onAgain}>
-          🏃 Sprint again
-        </button>
-        <Link className="btn btn--ghost" to={`/vocab/${round.topic.id}`}>
-          📚 Learn these words
-        </Link>
+      <div className="gm-btns">
+        <Button icon="refresh" onClick={onAgain}>
+          {t('Sprint again')}
+        </Button>
+        <Button kind="secondary" icon="book" to={`/vocab/${round.topic.id}`}>
+          {t('Learn these words')}
+        </Button>
       </div>
-    </div>
+    </GameResult>
   );
 }
 
 export default function WordSprint() {
+  const t = useT();
   const [params] = useSearchParams();
   const [round, setRound] = useState(() => newRound(params.get('topic')));
   const [n, setN] = useState(0);
@@ -124,45 +99,38 @@ export default function WordSprint() {
   };
 
   return (
-    <div>
-      <Link to="/games" className="back">
-        ← Games
-      </Link>
-      <h1>🏃 Word Sprint</h1>
-      <p className="muted">
-        Answer the question for 1 minute and use as many topic words as you can. Every word you say <b>pops</b> and gives you 100 points!
-      </p>
-      <div className="filters">
-        {VOCAB.map((t) => (
-          <button
-            key={t.id}
-            className={`filter ${round.topic.id === t.id ? 'filter--on' : ''}`}
+    <GameShell id="sprint" how={t('Answer the question for 1 minute and use as many topic words as you can. Every topic word you say gives you 100 points!')}>
+      <div className="gm-chiprow">
+        {VOCAB.map((tp) => (
+          <Chip
+            key={tp.id}
+            selected={round.topic.id === tp.id}
             onClick={() => {
               sfx('click');
-              setRound(newRound(t.id));
+              setRound(newRound(tp.id));
               setN(n + 1);
             }}
           >
-            {t.emoji} {t.title}
-          </button>
+            {t(tp.title.split(/ & |, /)[0])}
+          </Chip>
         ))}
       </div>
       <ExamRunner
         key={n}
         steps={[round.step]}
         mode="game"
-        title={`${round.topic.emoji} ${round.topic.title}`}
+        title={t(round.topic.title)}
         hideNotes
         intro={
           <>
             <p className="roulette__chosen">“{round.step.prompt}”</p>
-            <p className="muted">Try to use these words:</p>
+            <p className="muted">{t('Try to use these words:')}</p>
             <SprintBoard targets={round.targets} text="" live={false} />
           </>
         }
         liveExtra={(text, phase) => <SprintBoard targets={round.targets} text={text} live={phase === 'speak'} />}
         renderExtra={(results) => <SprintResult round={round} transcript={results[0].row.transcript || ''} onAgain={again} />}
       />
-    </div>
+    </GameShell>
   );
 }

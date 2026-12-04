@@ -53,7 +53,7 @@ export function Waveform({ variant = 'live', bars = 56, seed = 7, progress = 0, 
 }
 
 /** Play button + wave + "0:34 / 1:58". Click or use the arrow keys on the wave to jump. */
-export function AudioPlayer({ src, duration: knownDuration = 0, seed = 3, bars = 60, label, className = '' }) {
+export function AudioPlayer({ src, duration: knownDuration = 0, seed = 3, bars = 60, label, className = '', playerRef }) {
   const t = useT();
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -62,6 +62,8 @@ export function AudioPlayer({ src, duration: knownDuration = 0, seed = 3, bars =
 
   useEffect(() => {
     const a = audioRef.current;
+    // Lets a page start this player itself (e.g. "Play both, one after another").
+    if (playerRef) playerRef.current = a;
     if (!a) return undefined;
     const onTime = () => setTime(a.currentTime);
     const onMeta = () => Number.isFinite(a.duration) && setDuration(a.duration);

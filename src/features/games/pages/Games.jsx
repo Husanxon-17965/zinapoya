@@ -1,73 +1,107 @@
-import { Link } from 'react-router-dom';
-import { PARTS } from '../../speaking/data/parts.js';
+// 11 · Games: today's goal, the game of the day (Idea wheel) and every speaking game.
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../../app/state.jsx';
-import { sfx } from '../../../shared/lib/sound.js';
 import { useT } from '../../../i18n/index.js';
+import { sfx } from '../../../shared/lib/sound.js';
+import { Button } from '../../speaking/ui/controls.jsx';
+import SpIcon from '../../speaking/ui/Icon.jsx';
+import { GameBadge } from '../components/GameShell.jsx';
+import { DAILY_GAMES, GAMES } from '../data/catalogue.js';
+import '../games.css';
+import { useIdeaWheel, Wheel, WordChips } from './IdeaWheel.jsx';
 
-const GAMES = [
-  { id: 'quiz', to: '/games/quiz', emoji: '🎯', name: 'Viktorina', tag: 'Vocabulary', color: '#5561e8', soft: 'var(--tint-indigo)', ink: 'var(--ink-indigo)', text: 'A fast quiz on topic words and idioms. Beat the clock, build combos and don’t lose your 3 lives!' },
-  { id: 'sprint', to: '/games/sprint', emoji: '🏃', name: 'Word Sprint', tag: 'Speaking + vocabulary', color: '#0891b2', soft: 'var(--tint-cyan)', ink: 'var(--ink-cyan)', text: 'Talk for 1 minute and use topic words. Every word you say pops and gives you points.' },
-  { id: 'pronounce', to: '/games/pronounce', emoji: '🗣️', name: 'Say It Right', tag: 'Pronunciation', color: '#c026d3', soft: 'var(--tint-violet)', ink: 'var(--p12-ink)', text: 'Hear a word, say it, and see which sounds the computer understood. Train TH, W/V and word stress.' },
-  { id: 'roulette', to: '/games/roulette', part: '1.1', emoji: '🎡', name: 'Question Roulette', text: 'Spin the wheel, then answer with Answer + Reason + Example in 30 seconds.' },
-  { id: 'bingo', to: '/games/bingo', part: '1.2', emoji: '🧩', name: 'Linker Bingo', text: 'Compare two pictures. Every comparison word you say lights up a square. Get a line for BINGO!' },
-  { id: 'story', to: '/games/story', part: '2', emoji: '📖', name: 'Story Builder', text: 'Plan your story in 6 quick steps, then tell it. Every past-tense verb scores.' },
-  { id: 'debate', to: '/games/debate', part: '3', emoji: '⚔️', name: 'Debate Arena', text: 'Sort the arguments, flip the coin, then defend your side with linking words.' },
-];
+const label = (topic) => (topic.id === 'environment' ? 'Nature' : topic.title.split(/ & |, /)[0]);
+const isToday = (d) => new Date(d).toDateString() === new Date().toDateString();
 
 export default function Games() {
-  const { xp, gameScores } = useApp();
-  const best = (id) => Math.max(0, ...gameScores.filter((g) => g.game === id).map((g) => g.score));
-  const plays = (id) => gameScores.filter((g) => g.game === id).length;
   const t = useT();
+  const navigate = useNavigate();
+  const { gameScores } = useApp();
+  const wheel = useIdeaWheel();
+  const today = gameScores.filter((g) => g.created_at && isToday(g.created_at)).length;
+  const goalLeft = Math.max(0, DAILY_GAMES - today);
+
+  function bestOf(game) {
+    const mine = gameScores.filter((g) => g.game === game.id);
+    if (!mine.length) return null;
+    const top = mine.reduce((a, b) => ((b.score || 0) > (a.score || 0) ? b : a));
+    return game.best ? game.best(top, t) : t('{n} points', { n: top.score || 0 });
+  }
 
   return (
-    <div>
-      <section className="xp-card">
-        <div className="xp-card__level">
-          <small>{t('Level')}</small>
-          <strong>{xp.level}</strong>
+    <div className="gh">
+      <header className="gh__top">
+        <div>
+          <h1 className="sp-h1">{t('Games')}</h1>
+          <p className="gm-muted">{t('Short, fun speaking games. Every game trains one exam skill.')}</p>
         </div>
-        <div className="xp-card__body">
-          <h2>
-            {t(xp.name)} <span className="muted">· {xp.total} XP</span>
-          </h2>
-          <div className="xp-bar">
-            <span style={{ width: `${(xp.into / xp.need) * 100}%` }} />
+        <div className="gh-goal sp-card" role="status">
+          <SpIcon name="target" size={22} />
+          <div>
+            <b>{goalLeft ? t('Play {n} more today to reach your goal', { n: goalLeft }) : t('Daily goal reached. Well done!')}</b>
+            <span className="gh-goal__bars" aria-hidden="true">
+              {Array.from({ length: DAILY_GAMES }, (_, n) => (
+                <i key={n} className={n < today ? 'is-on' : ''} />
+              ))}
+            </span>
           </div>
-          <p className="muted small">
-            {t('{n} XP to level {level}. Earn XP by answering exam questions and playing games.', { n: xp.need - xp.into, level: xp.level + 1 })}
-          </p>
+        </div>
+      </header>
+
+      <section className="gh-hero sp-card">
+        <Wheel wheel={wheel} size={320} />
+        <div className="gh-hero__body">
+          <p className="gm-kicker gm-kicker--coral">{t('Game of the day · Idea wheel')}</p>
+          <h2 className="sp-h2">
+            {t('Your topic:')} <span className="gm-topic">{wheel.spinning ? '…' : t(label(wheel.topic))}</span>
+          </h2>
+          <p className="gm-muted">{t('Speak for 30 seconds and use all three words. They light up when we hear them.')}</p>
+          <WordChips words={wheel.words} used={[]} big />
+          <div className="gm-btns">
+            <Button kind="secondary" icon="refresh" onClick={wheel.spin} disabled={wheel.spinning}>
+              {t('Spin again')}
+            </Button>
+            <Button
+              icon="mic"
+              disabled={wheel.spinning}
+              onClick={() => {
+                sfx('click');
+                navigate(`/games/wheel?topic=${wheel.topic.id}&w=${encodeURIComponent(wheel.words.join('|'))}&go=1`);
+              }}
+            >
+              {t('Speak 30s')} · {t('up to +40 XP')}
+            </Button>
+          </div>
         </div>
       </section>
 
-      <h1>🎮 {t('Speaking games')}</h1>
-      <p className="muted">{t('Short, fun challenges that train one exam skill at a time. Turn your sound on!')} 🔊</p>
-      <div className="games-grid">
-        {GAMES.map((g) => {
-          const p = g.part ? PARTS[g.part] : null;
-          const color = p ? p.color : g.color;
-          const soft = p ? p.soft : g.soft;
-          const ink = p ? p.ink : g.ink;
-          const b = best(g.id);
-          return (
-            <Link key={g.to} to={g.to} className="game-card" style={{ '--pc': color, '--ps': soft }} onClick={() => sfx('click')}>
-              {plays(g.id) === 0 && <span className="game-card__new">{t('NEW')}</span>}
-              <span className="game-card__emoji">{g.emoji}</span>
-              <span className="game-card__part" style={{ color: ink }}>
-                {p ? `${t(p.name)} · ${t(p.title)}` : t(g.tag)}
-              </span>
-              <h3>{g.name}</h3>
-              <p>{t(g.text)}</p>
-              <div className="game-card__foot">
-                <span className="btn btn--small game-card__play" style={{ background: color }}>
-                  {t('Play')} →
-                </span>
-                {b > 0 && <span className="game-card__best">🏆 {t('Best')} {b}</span>}
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+      <section className="gh-all">
+        <div className="gh-all__head">
+          <h2 className="sp-h3">{t('All games')}</h2>
+          <p className="gm-muted sp-body-s">{t('Every 10 points you win = 1 XP on the leaderboard.')}</p>
+        </div>
+        <div className="gh-grid">
+          {GAMES.filter((g) => g.id !== 'wheel').map((g) => {
+            const best = bestOf(g);
+            return (
+              <Link key={g.id} to={g.to} className="gh-card sp-card" onClick={() => sfx('click')}>
+                <div className="gh-card__top">
+                  <GameBadge game={g} size={60} />
+                  <span className="gh-card__trains">
+                    {t('Trains:')} <b>{t(g.trains)}</b>
+                  </span>
+                </div>
+                <h3 className="sp-h4">{t(g.name)}</h3>
+                <p className="gm-muted">{t(g.text)}</p>
+                <div className="gh-card__foot">
+                  <span className="gh-pill">{t(g.time)}</span>
+                  <span className={`gh-card__best ${best ? '' : 'is-new'}`}>{best ? `${t('Best:')} ${best}` : t('New')}</span>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

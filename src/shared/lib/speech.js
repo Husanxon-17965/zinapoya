@@ -375,3 +375,78 @@ export function listenOnce({ timeoutMs = 8000, lang = 'en-US' } = {}) {
   });
   return { result, stop: () => finish() };
 }
+
+/**
+ * Listens until stop(), for games that react while the student talks (Idea wheel, Picture detective).
+ * The browser ends recognition after a pause, so it is restarted until stop().
+ * onText(fullText, interim) — everything final so far, plus the words still being heard.
+ * onSentence(text) — each finished phrase. onError(message) — blocked mic or no support.
+ * Uses the browser's own speech service (Chrome, Edge, Safari), not the AI.
+ */
+export function listenLive({ onText, onSentence, onError, lang = 'en-US' } = {}) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    onError?.('This browser cannot listen to speech. Please use Chrome, Edge or Safari.');
+    return { stop() {} };
+  }
+  let stopped = false;
+  let finals = '';
+  let rec = null;
+  let fails = 0;
+  const begin = () => {
+    rec = new SR();
+    rec.lang = lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = (e) => {
+      fails = 0;
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) {
+          const s = r[0].transcript.trim();
+          if (s) {
+            finals = `${finals} ${s}`.trim();
+            onSentence?.(s);
+          }
+        } else interim += r[0].transcript;
+      }
+      onText?.(finals, interim.trim());
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        stopped = true;
+        onError?.('The microphone is blocked. Allow the microphone for this site, then try again.');
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') fails++;
+    };
+    rec.onend = () => {
+      if (stopped) return;
+      if (fails > 4) {
+        onError?.('Listening stopped. Check your internet connection and try again.');
+        return;
+      }
+      try {
+        begin();
+      } catch {
+        /* ignore */
+      }
+    };
+    rec.start();
+  };
+  try {
+    begin();
+  } catch (e) {
+    onError?.(e.message);
+  }
+  return {
+    stop() {
+      stopped = true;
+      try {
+        rec?.stop();
+      } catch {
+        /* ignore */
+      }
+      return finals;
+    },
+  };
+}
