@@ -1,278 +1,507 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+// 01 · Practice hub (guide 9, screen 01): the screen that opens from the CEFR Speaking card.
+// Top to bottom: title + search · continue + daily challenge · practise by part · pick a topic
+// (+ one question from each part) · your mistakes + this week's top speakers.
+// Keep the top simple: no level chips, no extra links in the title area.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../../../app/state.jsx';
 import JoinBar from '../../../shared/components/JoinBar.jsx';
-import { PARTS, PART_KEYS } from '../data/parts.js';
-import { PART_TOTALS } from '../../../shared/lib/steps.js';
-import ProgressRing from '../../../shared/components/ProgressRing.jsx';
-import { useMistakes } from '../../progress/components/useMistakes.js';
-import { dailyDoneToday, dailyQuestion } from '../lib/daily.js';
-import { TopThree, useLeaderboard } from '../../progress/components/Leaderboard.jsx';
+import Avatar from '../../../shared/components/Avatar.jsx';
 import { InstallSteps } from '../../../shared/components/AppSettings.jsx';
 import { useInstall } from '../../../shared/lib/pwa.js';
+import { PART_TOTALS } from '../../../shared/lib/steps.js';
 import { useT } from '../../../i18n/index.js';
-import Icon from '../../../shared/components/Icon.jsx';
+import { PARTS, PART_KEYS } from '../data/parts.js';
+import { ALL_QUESTIONS, TOPICS, TOPIC_COUNT, topicById } from '../data/topics.js';
+import { dailyDoneToday, dailyQuestion, tashkentDay } from '../lib/daily.js';
+import { useMistakes } from '../../progress/components/useMistakes.js';
+import { useLeaderboard } from '../../progress/components/Leaderboard.jsx';
+import SpIcon from '../ui/Icon.jsx';
+import { Button, IconButton, PartTag, partVar } from '../ui/controls.jsx';
+import Prisms from '../ui/Prisms.jsx';
+import { baseId, practiceLink, useBest } from '../lib/questions.js';
+import './hub.css';
 
+const ANSWER_TIME = { '1.1': '30s answers', '1.2': '45s answers', 2: '1 + 2 min', 3: '1 + 2 min' };
+const TOPIC_KEY = 'zp_hub_topic';
 const HIDE_INSTALL = 'su_hide_install';
+const TILES = 8;
 
-function InstallBanner() {
-  const { state, install } = useInstall();
+const store = {
+  get: (k, d) => {
+    try {
+      return localStorage.getItem(k) ?? d;
+    } catch {
+      return d;
+    }
+  },
+  set: (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {
+      /* storage blocked */
+    }
+  },
+};
+
+/** What to carry on with: the next new question in the part (and topic) answered last. */
+function nextStep(attempts, best) {
+  const last = attempts[0];
+  if (!last) {
+    const q = ALL_QUESTIONS.find((x) => x.part === '1.1');
+    return { started: false, q };
+  }
+  const lastQ = ALL_QUESTIONS.find((x) => x.part === last.part && x.id === baseId(last));
+  const inPart = ALL_QUESTIONS.filter((x) => x.part === last.part && !best[x.id]);
+  const q = inPart.find((x) => x.topic === lastQ?.topic) || inPart[0] || ALL_QUESTIONS.find((x) => !best[x.id]) || lastQ;
+  return { started: true, q };
+}
+
+function hoursLeftToday() {
+  // The daily challenge changes at midnight, Tashkent time.
+  const nextDay = (tashkentDay() + 1) * 864e5 - 5 * 3600e3;
+  return Math.max(1, Math.ceil((nextDay - Date.now()) / 3600e3));
+}
+
+export default function Home() {
+  const { user, attempts, stats } = useApp();
   const t = useT();
-  const [hidden, setHidden] = useState(() => {
-    try {
-      return localStorage.getItem(HIDE_INSTALL) === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [steps, setSteps] = useState(false);
-  if (hidden || (state !== 'prompt' && state !== 'ios')) return null;
-  const hide = () => {
-    setHidden(true);
-    try {
-      localStorage.setItem(HIDE_INSTALL, '1');
-    } catch {
-      /* ignore */
-    }
-  };
+  const best = useBest(attempts);
+
   return (
-    <section className="card side-card install-card">
-      <button className="icon-btn install-card__hide" aria-label={t('Hide')} title={t('Hide')} onClick={hide}>
-        ✕
-      </button>
-      <h3>{t('Put Zinapoya on your home screen')}</h3>
-      <p className="muted small">{t('Practise in one tap, like a real app.')}</p>
-      {steps && <InstallSteps />}
-      {state === 'prompt' ? (
-        <button className="btn btn--small" onClick={install}>
-          {t('Install')}
+    <div className="hub sp-stage">
+      <Prisms set="hub" />
+      <JoinBar areaId="cefr" />
+
+      <header className="hub__head">
+        <div>
+          <h1 className="sp-h1">{t('Speaking practice')}</h1>
+          <p className="sp-body hub__sub">{t('Search a question, or pick a part or topic below.')}</p>
+        </div>
+        <SearchBox best={best} />
+      </header>
+
+      <div className="hub__row">
+        <ContinueCard attempts={attempts} best={best} stats={stats} />
+        <DailyCard attempts={attempts} />
+      </div>
+
+      <section className="hub__block" aria-labelledby="hub-parts">
+        <div className="hub__title">
+          <h2 id="hub-parts" className="sp-h2">
+            {t('Practise by part')}
+          </h2>
+          <span className="sp-body-s hub__aside">{t('Real timing in every part')}</span>
+        </div>
+        <div className="hub__parts">
+          {PART_KEYS.map((k) => (
+            <PartCard key={k} k={k} done={stats.parts[k].unique} />
+          ))}
+        </div>
+      </section>
+
+      <TopicPicker best={best} attempts={attempts} />
+
+      {user && (
+        <div className="hub__row hub__row--half">
+          <MistakesCard />
+          <TopSpeakers />
+        </div>
+      )}
+
+      <InstallCard />
+    </div>
+  );
+}
+
+/* ---------------- Search ---------------- */
+
+function SearchBox({ best }) {
+  const t = useT();
+  const navigate = useNavigate();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef(null);
+  const query = q.trim().toLowerCase();
+  const results = useMemo(() => {
+    if (query.length < 2) return [];
+    const topicIds = TOPICS.filter((x) => t(x.label).toLowerCase().includes(query) || x.label.toLowerCase().includes(query)).map((x) => x.id);
+    return ALL_QUESTIONS.filter((x) => `${x.text} ${x.title || ''}`.toLowerCase().includes(query) || topicIds.includes(x.topic)).slice(0, 8);
+  }, [query, t]);
+
+  // Close the list when the learner clicks somewhere else.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !boxRef.current?.contains(e.target) && setOpen(false);
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+
+  const random = () => {
+    const pool = ALL_QUESTIONS.filter((x) => !best[x.id]);
+    const list = pool.length ? pool : ALL_QUESTIONS;
+    navigate(practiceLink(list[Math.floor(Math.random() * list.length)]));
+  };
+
+  return (
+    <div className="hub-search" ref={boxRef}>
+      <form
+        className="hub-search__box"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (results[0]) navigate(practiceLink(results[0]));
+        }}
+      >
+        <SpIcon name="search" size={20} />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+          placeholder={t('Search any question, topic or word…')}
+          aria-label={t('Search speaking questions')}
+          aria-controls="hub-search-list"
+          aria-expanded={open && query.length >= 2}
+        />
+        <Link to="/questions" className="hub-search__filters">
+          <SpIcon name="filter" size={18} />
+          <span>{t('Filters')}</span>
+        </Link>
+        <IconButton icon="dice" label={t('Random question')} kind="green" size={42} onClick={random} />
+      </form>
+      {open && query.length >= 2 && (
+        <div className="hub-search__list sp-card" id="hub-search-list">
+          {results.length === 0 ? (
+            <p className="sp-body-s hub-search__none">{t('No questions found. Try another word.')}</p>
+          ) : (
+            results.map((x) => <QuestionRow key={`${x.part}-${x.id}`} q={x} best={best[x.id]} />)
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Continue + daily ---------------- */
+
+function ContinueCard({ attempts, best, stats }) {
+  const t = useT();
+  const { started, q } = nextStep(attempts, best);
+  if (!q) return null;
+  const part = q.part;
+  const done = stats.parts[part]?.unique || 0;
+  const total = PART_TOTALS[part];
+  const topic = topicById(q.topic);
+  return (
+    <Link to={practiceLink(q)} className="hub-continue sp-card sp-card--link" style={{ '--pc': `var(--sp-part-${partVar(part)})` }}>
+      <span className="hub-continue__play" aria-hidden="true">
+        <SpIcon name="play" size={22} />
+      </span>
+      <div className="hub-continue__body">
+        <span className="sp-label-s hub-continue__label">
+          {started ? t('Continue') : t('Start here')} · {t(`Part ${part}`)} · {t(topic.label)}
+        </span>
+        <span className="sp-h3 hub-continue__q">{q.text}</span>
+        <span className="hub-continue__progress">
+          <span className="hub-bar">
+            <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
+          </span>
+          <span className="sp-body-s">{t('{a} of {b} done in {part}', { a: done, b: total, part: t(`Part ${part}`) })}</span>
+        </span>
+      </div>
+      <span className="sp-btn sp-btn--primary hub-continue__go">{started ? t('Resume') : t('Start')}</span>
+    </Link>
+  );
+}
+
+function DailyCard({ attempts }) {
+  const t = useT();
+  const daily = dailyQuestion();
+  const done = dailyDoneToday(attempts);
+  return (
+    <Link to={`/practice/${daily.part}/${daily.id}?daily=1`} className={`hub-daily sp-card sp-card--link ${done ? 'is-done' : ''}`}>
+      <span className="hub-daily__top">
+        <span className="sp-label-s hub-daily__label">{t('Daily challenge')}</span>
+        <span className="sp-body-s hub-daily__ends">{done ? t('Done today') : t('ends in {n} h', { n: hoursLeftToday() })}</span>
+      </span>
+      <span className="sp-h4 hub-daily__q">{daily.text}</span>
+      <span className="sp-label hub-daily__xp">
+        {done ? (
+          <>
+            <SpIcon name="check" size={16} /> {t('Come back tomorrow for a new one')}
+          </>
+        ) : (
+          `${t(`Part ${daily.part}`)} · ${t('+20 bonus points')}`
+        )}
+      </span>
+    </Link>
+  );
+}
+
+/* ---------------- Parts ---------------- */
+
+function PartCard({ k, done }) {
+  const t = useT();
+  const p = PARTS[k];
+  const total = PART_TOTALS[k];
+  const v = partVar(k);
+  return (
+    <Link to={`/part/${k}`} className="hub-part sp-card sp-card--link" style={{ '--pc': `var(--sp-part-${v})`, '--pct': `var(--sp-part-${v}-text)` }}>
+      <span className="hub-part__top">
+        <span className="hub-part__num" aria-hidden="true">
+          {k}
+        </span>
+        <span className="sp-body-s hub-part__time">{t(ANSWER_TIME[k])}</span>
+      </span>
+      <span className="sp-h4 hub-part__title">
+        <span className="sp-sr">{t(p.name)}: </span>
+        {t(p.title)}
+      </span>
+      <span className="hub-part__progress">
+        <span className="hub-bar">
+          <span style={{ width: `${Math.min(100, (done / total) * 100)}%` }} />
+        </span>
+        <span className="sp-body-s sp-num" aria-label={t('{a} of {b} done', { a: done, b: total })}>
+          {done}/{total}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/* ---------------- Topics ---------------- */
+
+function TopicPicker({ best, attempts }) {
+  const t = useT();
+  const [all, setAll] = useState(false);
+  const [topic, setTopicState] = useState(() => {
+    const saved = store.get(TOPIC_KEY, '');
+    if (topicById(saved)) return saved;
+    // First visit: the topic of the last answer, or Travel (as in the design).
+    const last = attempts[0];
+    return (last && ALL_QUESTIONS.find((x) => x.part === last.part && x.id === baseId(last))?.topic) || 'travel';
+  });
+  const setTopic = (id) => {
+    setTopicState(id);
+    store.set(TOPIC_KEY, id);
+  };
+
+  // The chosen topic always shows, even when it is not one of the first 8 tiles.
+  const first = TOPICS.slice(0, TILES);
+  const tiles = all ? TOPICS : first.some((x) => x.id === topic) ? first : [...first.slice(0, TILES - 1), topicById(topic)];
+  const list = ALL_QUESTIONS.filter((x) => x.topic === topic);
+  // One from each part: the first new one, else the first.
+  const onePerPart = PART_KEYS.map((k) => {
+    const inPart = list.filter((x) => x.part === k);
+    return inPart.find((x) => !best[x.id]) || inPart[0];
+  }).filter(Boolean);
+  const label = t(topicById(topic).label);
+
+  return (
+    <section className="hub__block" aria-labelledby="hub-topics">
+      <div className="hub__title">
+        <h2 id="hub-topics" className="sp-h2">
+          {t('Pick a topic')}
+        </h2>
+        <button type="button" className="hub-link" onClick={() => setAll((x) => !x)} aria-expanded={all}>
+          {all ? t('Fewer topics') : t('All {n} topics', { n: TOPICS.length })} <SpIcon name={all ? 'chevron-down' : 'arrow-right'} size={16} />
         </button>
-      ) : (
-        !steps && (
-          <button className="btn btn--small" onClick={() => setSteps(true)}>
-            {t('How?')}
+      </div>
+      <div className="hub-topics" role="radiogroup" aria-label={t('Topics')}>
+        {tiles.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="radio"
+            aria-checked={x.id === topic}
+            className={`hub-topic ${x.id === topic ? 'is-on' : ''}`}
+            onClick={() => setTopic(x.id)}
+          >
+            <span className="hub-topic__icon" aria-hidden="true">
+              <SpIcon name={x.icon} size={22} />
+            </span>
+            <span className="sp-label hub-topic__name">{t(x.label)}</span>
+            <span className="sp-body-s hub-topic__count">{t('{n} questions', { n: TOPIC_COUNT[x.id] })}</span>
           </button>
-        )
+        ))}
+      </div>
+
+      <div className="hub-qpanel sp-card" aria-live="polite">
+        <div className="hub-qpanel__head">
+          <h3 className="sp-label">{t('{topic} · one question from each part', { topic: label })}</h3>
+          <Link to={`/questions?topic=${topic}`} className="hub-link">
+            {t('See all {n}', { n: list.length })}
+          </Link>
+        </div>
+        <div className="hub-qpanel__list">
+          {onePerPart.map((x) => (
+            <QuestionRow key={`${x.part}-${x.id}`} q={x} best={best[x.id]} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function QuestionRow({ q, best }) {
+  const t = useT();
+  return (
+    <Link to={practiceLink(q)} className="hub-qrow">
+      <PartTag part={q.part} />
+      <span className="sp-body hub-qrow__text">{q.part === '2' && q.title ? `${q.title}: ${q.text}` : q.text}</span>
+      {best ? (
+        <span className="sp-label-s hub-qrow__best">{best.best != null ? t('Best {n}', { n: best.best }) : t('Done')}</span>
+      ) : (
+        <span className="sp-label-s hub-qrow__new">{t('New')}</span>
+      )}
+      <span className="hub-qrow__mic" aria-hidden="true">
+        <SpIcon name="mic" size={18} />
+      </span>
+    </Link>
+  );
+}
+
+/* ---------------- Mistakes + leaderboard ---------------- */
+
+function MistakesCard() {
+  const t = useT();
+  const { ready, todo } = useMistakes();
+  return (
+    <section className="hub-card sp-card" aria-labelledby="hub-mistakes">
+      <div className="hub__title hub__title--card">
+        <h2 id="hub-mistakes" className="sp-h3">
+          {t('Your mistakes')}
+        </h2>
+        {todo.length > 0 && (
+          <Link to="/mistakes" className="hub-link">
+            {t('See all {n}', { n: todo.length })}
+          </Link>
+        )}
+      </div>
+      {!ready ? (
+        <div className="hub-skeleton" aria-hidden="true" />
+      ) : todo.length === 0 ? (
+        <p className="sp-body-s hub-card__empty">{t('No mistakes saved yet. After each answer, the AI feedback collects your mistakes here so you can fix them.')}</p>
+      ) : (
+        <>
+          <ul className="hub-mistakes">
+            {todo.slice(0, 3).map((m) => (
+              <li key={m.key}>
+                <span className="hub-mistakes__fix">
+                  <del>{m.original}</del> <span aria-hidden="true">→</span> <ins>{m.better}</ins>
+                </span>
+                <span className="sp-body-s hub-mistakes__meta">
+                  {t(m.category.name)} · ×{m.times}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Button to="/mistakes" icon="target">
+            {t('Fix them in a 5-min drill')}
+          </Button>
+        </>
       )}
     </section>
   );
 }
 
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
-const TAB_KEY = 'zp_speak_tab';
-const readTab = () => {
-  try {
-    return localStorage.getItem(TAB_KEY) || 'parts';
-  } catch {
-    return 'parts';
-  }
-};
-
-/**
- * Speaking home, built for one clear next step: a single "Start practice" card on top, and everything else
- * (the exam parts, quick sessions, progress) one tap away in tabs, so the page never feels crowded.
- * New tools go into a tab, not onto the main screen.
- */
-export default function Home() {
-  const { user, profile, stats, attempts } = useApp();
-  const weak = PARTS[stats.weakest];
-  const mistakes = useMistakes();
-  const daily = dailyQuestion();
-  const dailyDone = dailyDoneToday(attempts);
-  const dailyPart = PARTS[daily.part];
-  const board = useLeaderboard();
-  const { me } = board;
+function TopSpeakers() {
   const t = useT();
-  const [tab, setTabState] = useState(readTab);
-  const setTab = (k) => {
-    setTabState(k);
-    try {
-      localStorage.setItem(TAB_KEY, k);
-    } catch {
-      /* storage blocked */
-    }
-  };
-
-  // The one next step: today's challenge first; once it is done, the weakest part.
-  const next = !dailyDone
-    ? {
-        to: `/practice/${daily.part}/${daily.id}?daily=1`,
-        label: t('Today’s challenge'),
-        meta: `${t(dailyPart.name)} · ${t('+20 bonus points')}`,
-        text: daily.text,
-        color: dailyPart.color,
-      }
-    : stats.total > 0
-      ? {
-          to: `/part/${weak.key}`,
-          label: t('Practise next'),
-          meta: t('It’s your weakest part right now.'),
-          text: `${t(weak.name)} — ${t(weak.title)}`,
-          color: weak.color,
-        }
-      : {
-          to: `/part/${PART_KEYS[0]}`,
-          label: t('Start here'),
-          meta: t(PARTS[PART_KEYS[0]].timing),
-          text: `${t(PARTS[PART_KEYS[0]].name)} — ${t(PARTS[PART_KEYS[0]].title)}`,
-          color: PARTS[PART_KEYS[0]].color,
-        };
-
-  const tabs = [
-    ['parts', t('Exam parts')],
-    ['quick', t('Quick sessions')],
-    ...(user ? [['me', t('My progress')]] : []),
-  ];
-  const shown = tabs.some(([k]) => k === tab) ? tab : 'parts';
+  const { rows, error, me } = useLeaderboard();
+  const ranked = (rows || []).filter((r) => r.points > 0);
+  const top = ranked.slice(0, 3);
+  const meShown = top.some((r) => r.is_me);
+  // The learner just above me, to show how close the next place is.
+  const ahead = me && me.rank > 1 ? ranked.filter((r) => r.points > me.points).at(-1) : null;
 
   return (
-    <div className="sp-home">
-      <JoinBar areaId="cefr" />
-      <nav className="section-crumbs">
-        <Link to="/cefr">CEFR</Link> <span aria-hidden="true">›</span> <span>{t('Speaking')}</span>
-      </nav>
-
-      <header className="sp-head">
-        <div>
-          <h1>{user ? `${t(greeting())}, ${(profile?.name || user.name).split(' ')[0]}` : t('CEFR Multilevel Speaking')}</h1>
-          <p className="muted">
-            {stats.todayCount === 0 ? t('Ready for today’s speaking practice?') : t('Answers today: {n}. Keep going!', { n: stats.todayCount })}
-          </p>
-        </div>
-        {user && (
-          <ul className="sp-stats" aria-label={t('Your numbers')}>
-            <li>
-              <strong>{stats.streak}</strong>
-              <small>{t('day streak')}</small>
-            </li>
-            <li>
-              <strong>{stats.total}</strong>
-              <small>{t('answers')}</small>
-            </li>
-            <li>
-              <strong>{stats.minutes}</strong>
-              <small>{t('minutes')}</small>
-            </li>
-          </ul>
-        )}
-      </header>
-
-      <section className="sp-next" style={{ '--pc': next.color }} aria-label={t('Your next step')}>
-        <div className="sp-next__body">
-          <small className="sp-next__label">{next.label}</small>
-          <p className="sp-next__text">{next.text}</p>
-          <small className="muted">{next.meta}</small>
-        </div>
-        <div className="sp-next__go">
-          <Link to={next.to} className="btn btn--big sp-next__btn">
-            <Icon name="mic" /> {t('Start practice')}
-          </Link>
-          {me && me.points > 0 && (
-            <small className="muted">
-              {t('This week')}: #{me.rank} · {t('{n} pts', { n: me.points })}
-            </small>
-          )}
-        </div>
-      </section>
-
-      <div className="sp-tabs" role="tablist" aria-label={t('More ways to practise')}>
-        {tabs.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={shown === k} className={shown === k ? 'is-on' : ''} onClick={() => setTab(k)}>
-            {label}
-          </button>
-        ))}
+    <section className="hub-card sp-card" aria-labelledby="hub-top">
+      <div className="hub__title hub__title--card">
+        <h2 id="hub-top" className="sp-h3">
+          {t('This week’s top speakers')}
+        </h2>
+        <Link to="/progress#leaderboard" className="hub-link">
+          {t('Full board')}
+        </Link>
       </div>
-
-      {shown === 'parts' && (
-        <section className="part-grid sp-panel" role="tabpanel">
-          {PART_KEYS.map((k) => {
-            const p = PARTS[k];
-            const st = stats.parts[k];
-            return (
-              <Link key={k} to={`/part/${k}`} className="part-card" style={{ '--pc': p.color, '--ps': p.soft }}>
-                <div className="part-card__top">
-                  <h3 style={{ color: p.ink }}>
-                    {t(p.name)} · {t(p.title)}
-                  </h3>
-                  <ProgressRing value={st.unique} max={PART_TOTALS[k]} color={p.color} />
-                </div>
-                <p>{t(p.what)}</p>
-                <div className="part-card__meta">
-                  <span>{t(p.timing)}</span>
-                  <span>
-                    {t('{a}/{b} questions', { a: st.unique, b: PART_TOTALS[k] })}
-                    {st.avg !== null && ` · ${t('avg {n}', { n: st.avg })}`}
-                  </span>
-                </div>
-              </Link>
-            );
-          })}
-        </section>
-      )}
-
-      {shown === 'quick' && (
-        <section className="quick sp-panel" role="tabpanel">
-          <Link to="/workout" className="quick__card quick__card--workout">
-            <span className="quick__icon">
-              <Icon name="timer" />
-            </span>
-            <div>
-              <h3>{t('Daily 10-minute workout')}</h3>
-              <p>{t('3 quick questions + one task from your weakest part.')}</p>
-            </div>
-          </Link>
-          <Link to="/mock" className="quick__card quick__card--mock">
-            <span className="quick__icon">
-              <Icon name="flag" />
-            </span>
-            <div>
-              <h3>{t('Full mock exam')}</h3>
-              <p>{t('All four parts, real timing, about 15 minutes.')}</p>
-            </div>
-          </Link>
-          {dailyDone && (
-            <Link to={`/practice/${daily.part}/${daily.id}?daily=1`} className="quick__card">
-              <span className="quick__icon">
-                <Icon name="check" />
-              </span>
-              <div>
-                <h3>{t('Today’s challenge')}</h3>
-                <p>{t('done! Try it again any time')}</p>
-              </div>
-            </Link>
+      {error ? (
+        <p className="sp-body-s hub-card__empty">{t('The leaderboard is not available right now.')}</p>
+      ) : !rows ? (
+        <div className="hub-skeleton" aria-hidden="true" />
+      ) : top.length === 0 ? (
+        <p className="sp-body-s hub-card__empty">{t('No points yet this week. Be the first!')}</p>
+      ) : (
+        <>
+          <ol className="hub-board">
+            {top.map((r, i) => (
+              <BoardRow key={`${r.rank}-${r.name}-${i}`} r={r} />
+            ))}
+            {me && !meShown && me.points > 0 && <BoardRow r={me} />}
+          </ol>
+          {ahead && (
+            <p className="sp-body-s hub-card__note">
+              {t('{n} pts more to pass {name} and reach place {place}.', { n: ahead.points - me.points + 1, name: ahead.name.split(' ')[0], place: ahead.rank })}
+            </p>
           )}
-        </section>
+        </>
       )}
+    </section>
+  );
+}
 
-      {shown === 'me' && user && (
-        <section className="sp-me sp-panel" role="tabpanel">
-          <TopThree board={board} />
-          <div className="sp-me__links">
-            {mistakes.ready && mistakes.todo.length > 0 && (
-              <Link to="/mistakes" className="card side-card mistakes-card">
-                <h3>{t('My mistakes')}</h3>
-                <p>
-                  {t('Mistakes to review:')} <strong>{mistakes.todo.length}</strong>
-                </p>
-                <span className="side-card__link">{t('Fix them before the exam!')} →</span>
-              </Link>
-            )}
-            <Link to="/progress" className="card side-card">
-              <h3>{t('My progress')}</h3>
-              <p className="muted small">{t('Scores by part, your history and recordings.')}</p>
-              <span className="side-card__link">{t('Open')} →</span>
-            </Link>
-          </div>
-        </section>
-      )}
+function BoardRow({ r }) {
+  const t = useT();
+  return (
+    <li className={`hub-board__row ${r.is_me ? 'is-me' : ''}`}>
+      <span className={`hub-board__rank sp-num r${r.rank}`}>{r.rank}</span>
+      <Avatar name={r.name} url={r.avatar_url} size={36} />
+      <span className="hub-board__name">{r.is_me ? t('You') : r.name}</span>
+      <span className="hub-board__pts sp-num">{t('{n} pts', { n: r.points.toLocaleString('en-US') })}</span>
+    </li>
+  );
+}
 
-      <InstallBanner />
-    </div>
+/* ---------------- Install ---------------- */
+
+function InstallCard() {
+  const { state, install } = useInstall();
+  const t = useT();
+  const [hidden, setHidden] = useState(() => store.get(HIDE_INSTALL, '') === '1');
+  const [steps, setSteps] = useState(false);
+  if (hidden || (state !== 'prompt' && state !== 'ios')) return null;
+  return (
+    <section className="hub-install sp-card">
+      <div>
+        <h2 className="sp-h4">{t('Put Zinapoya on your home screen')}</h2>
+        <p className="sp-body-s">{t('Practise in one tap, like a real app.')}</p>
+        {steps && <InstallSteps />}
+      </div>
+      <div className="hub-install__btns">
+        {state === 'prompt' ? (
+          <Button kind="secondary" onClick={install}>
+            {t('Install')}
+          </Button>
+        ) : (
+          !steps && (
+            <Button kind="secondary" onClick={() => setSteps(true)}>
+              {t('How?')}
+            </Button>
+          )
+        )}
+        <IconButton
+          icon="close"
+          label={t('Hide')}
+          onClick={() => {
+            setHidden(true);
+            store.set(HIDE_INSTALL, '1');
+          }}
+        />
+      </div>
+    </section>
   );
 }

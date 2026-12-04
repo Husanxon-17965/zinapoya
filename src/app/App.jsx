@@ -23,6 +23,7 @@ const MyLearning = page(() => import('../features/home/pages/MyLearning.jsx'));
 const Welcome = page(() => import('../features/account/pages/Welcome.jsx'));
 const PartPage = page(() => import('../features/speaking/pages/PartPage.jsx'));
 const Practice = page(() => import('../features/speaking/pages/Practice.jsx'));
+const AllQuestions = page(() => import('../features/speaking/pages/AllQuestions.jsx'));
 const MockExam = page(() => import('../features/speaking/pages/MockExam.jsx'), 'MockExam');
 const Workout = page(() => import('../features/speaking/pages/MockExam.jsx'), 'Workout');
 const Games = page(() => import('../features/games/pages/Games.jsx'));
@@ -184,6 +185,7 @@ function Screens() {
           {AREAS.filter((a) => a.id !== 'cefr').map((a) => (
             <Route key={a.id} path={areaPath(a.id)} element={<AreaMain areaId={a.id} />} />
           ))}
+          <Route path="/questions" element={<AllQuestions />} />
           <Route path="/part/:key" element={<PartPage />} />
           <Route path="/practice/:key/:id" element={<Gate feature="cefr.speaking"><Practice /></Gate>} />
           <Route path="/mock" element={<Gate feature="cefr.mock"><MockExam /></Gate>} />

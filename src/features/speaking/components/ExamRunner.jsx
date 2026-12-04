@@ -8,6 +8,9 @@ import { PARTS } from '../data/parts.js';
 import MicMeter from './MicMeter.jsx';
 import MicHelp, { InAppWarning } from './MicHelp.jsx';
 import MicTest, { micTestedToday } from './MicTest.jsx';
+import ReadyCheck from './ReadyCheck.jsx';
+import ExamStage from './ExamStage.jsx';
+import Results from './Results.jsx';
 import { beep, checkMicrophone, createSpeakingSession, primeSpeech, speak, stopSpeaking, unlockAudio } from '../../../shared/lib/speech.js';
 import { analyse } from '../lib/metrics.js';
 import { aiEnabled, api } from '../../../shared/lib/api.js';
@@ -32,6 +35,11 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
   const [mic, setMic] = useState({ level: 0, silent: 0 });
   const [micProblem, setMicProblem] = useState(''); // '' | blocked | no-mic | busy | unsupported | error
   const [checkingMic, setCheckingMic] = useState(false);
+  // Speaking sessions open on the new mic check & mode screen (03); games keep the short start card.
+  const newReady = ['practice', 'mock', 'workout', 'daily'].includes(mode);
+  // 'exam' | 'practice', chosen on that screen: exam = strict; practice = hints, pause, start again.
+  const [answerMode, setAnswerMode] = useState('practice');
+  const [paused, setPaused] = useState(false); // practice mode can pause the thinking time
   const sessionRef = useRef(null);
   const resultsRef = useRef([]); // same as `results`, readable from background saves
   const savesRef = useRef([]); // answers still being saved
@@ -60,6 +68,7 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
   async function beginStep(i) {
     setIndex(i);
     setNotes('');
+    setPaused(false);
     setPhase('listen');
     await speak(steps[i].tts);
     if (cancelled.current) return;
@@ -67,12 +76,13 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
   }
 
   // "Start": unlock sound and ask for the microphone now, not in the middle of the first answer.
-  async function begin() {
+  async function begin(chosenMode) {
+    if (chosenMode) setAnswerMode(chosenMode);
     sfx('start');
     unlockAudio();
     primeSpeech(); // must happen inside the tap, or iPhones stay silent
-    // First exam of the day: the "say this sentence" microphone check.
-    if (!micTestedToday()) {
+    // First exam of the day: the "say this sentence" microphone check (the new ready screen has it built in).
+    if (!newReady && !micTestedToday()) {
       setMicProblem('');
       setPhase('mictest');
       return;
@@ -92,6 +102,7 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
   function startSpeaking() {
     if (phase !== 'prep') return;
     stopSpeaking();
+    setPaused(false);
     beep(880);
     setMic({ level: 0, silent: 0 });
     setMicProblem('');
@@ -148,6 +159,35 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
     else finishAll();
   }
 
+  // Practice mode "Start again": throw this recording away and think again.
+  async function retryAnswer() {
+    if (phase !== 'speak') return;
+    const s = sessionRef.current;
+    sessionRef.current = null;
+    setMicProblem('');
+    setPhase('prep');
+    await s?.stop();
+  }
+
+  // "End test": the answer being recorded now is dropped; finished answers stay saved.
+  async function endTest() {
+    stopSpeaking();
+    const s = sessionRef.current;
+    sessionRef.current = null;
+    s?.stop();
+    if (resultsRef.current.length) finishAll();
+    else {
+      setMicProblem('');
+      setPhase('ready');
+    }
+  }
+
+  // Hear the question again (while thinking).
+  function replayQuestion() {
+    if (phase !== 'prep') return;
+    speak(steps[index].tts);
+  }
+
   function patchResult(key, patch) {
     resultsRef.current = resultsRef.current.map((it) => (it.key === key ? { ...it, row: { ...it.row, ...patch } } : it));
     if (!cancelled.current) setResults(resultsRef.current);
@@ -193,7 +233,7 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
     onComplete?.(resultsRef.current);
   }
 
-  const prepLeft = useCountdown(step.prep, phase === 'prep', startSpeaking);
+  const prepLeft = useCountdown(step.prep, phase === 'prep', startSpeaking, paused);
   const speakLeft = useCountdown(step.speak, phase === 'speak', finishSpeaking);
 
   if (phase === 'mictest') {
@@ -205,6 +245,23 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
           onCancel={() => setPhase('ready')}
         />
       </div>
+    );
+  }
+
+  if (phase === 'ready' && newReady) {
+    return (
+      <ReadyCheck
+        steps={steps}
+        kind={mode}
+        busy={checkingMic}
+        problem={micProblem}
+        onStart={begin}
+        onRetry={() => begin()}
+        onSkipProblem={() => {
+          setMicProblem('');
+          beginStep(0);
+        }}
+      />
     );
   }
 
@@ -247,6 +304,20 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
     );
   }
 
+  // Same questions again (the mic check screen opens first).
+  function again() {
+    resultsRef.current = [];
+    savesRef.current = [];
+    setResults([]);
+    setIndex(0);
+    setPhase('ready');
+    window.scrollTo(0, 0);
+  }
+
+  if (phase === 'done' && newReady) {
+    return <Results results={results} steps={steps} mode={mode} onAgain={again} />;
+  }
+
   if (phase === 'done') {
     return (
       <div className="runner-done">
@@ -277,6 +348,37 @@ export default function ExamRunner({ steps, mode = 'practice', title, intro, onC
   }
 
   const showNotes = step.prep >= 30;
+
+  if (newReady && phase !== 'checking') {
+    return (
+      <ExamStage
+        steps={steps}
+        index={index}
+        phase={phase}
+        answerMode={answerMode}
+        prepLeft={prepLeft}
+        speakLeft={speakLeft}
+        paused={paused}
+        mic={mic}
+        micProblem={micProblem}
+        on={{
+          skipListen: () => {
+            stopSpeaking();
+            setPhase('prep');
+          },
+          replay: replayQuestion,
+          start: startSpeaking,
+          finish: finishSpeaking,
+          retry: retryAnswer,
+          end: endTest,
+          pause: (v) => {
+            if (v) stopSpeaking();
+            setPaused(v);
+          },
+        }}
+      />
+    );
+  }
 
   return (
     <div className="runner">

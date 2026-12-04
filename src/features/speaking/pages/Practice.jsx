@@ -15,7 +15,13 @@ export default function Practice() {
   const today = dailyQuestion();
   const isDaily = search.get('daily') === '1' && today.part === key && today.id === id;
   // location.key changes on every navigation, so "another random one" gets new questions.
-  const steps = useMemo(() => (id === 'random' ? randomSteps(key) : stepsForQuestion(key, id)), [key, id, location.key]);
+  // A set ("p11-03,p11-08,…", from All questions › Picked for you) runs its questions one after another.
+  const steps = useMemo(() => {
+    if (id === 'random') return randomSteps(key);
+    const ids = id.split(',').slice(0, 6);
+    const all = ids.map((x) => stepsForQuestion(key, x));
+    return all.every(Boolean) ? all.flat() : null;
+  }, [key, id, location.key]);
   const part = PARTS[key];
   if (!part || !steps) return <Navigate to="/speaking" replace />;
 

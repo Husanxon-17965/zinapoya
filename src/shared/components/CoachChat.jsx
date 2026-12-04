@@ -64,7 +64,11 @@ function Chat({ topic }) {
   const [open, setOpen] = useState(false);
   // The Speaking tab bar's "AI coach" tab opens this panel (event from features/speaking/ui/SpeakingNav.jsx).
   useEffect(() => {
-    const show = () => setOpen(true);
+    // detail.text: a question to put in the box (e.g. from a results screen), ready to send.
+    const show = (e) => {
+      setOpen(true);
+      if (e?.detail?.text) setInput(e.detail.text);
+    };
     window.addEventListener('zp-open-coach', show);
     return () => window.removeEventListener('zp-open-coach', show);
   }, []);

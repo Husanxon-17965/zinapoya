@@ -289,3 +289,13 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Words only screen readers hear ("Part 1.1:", "Mistake:"…). */
+.sp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

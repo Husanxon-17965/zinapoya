@@ -140,7 +140,42 @@ export function inAppBrowser() {
 
 export const isIOS = () => typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
-const MIC_CONSTRAINTS = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
+const MIC_KEY = 'zp_mic_id';
+// The microphone the student picked on the mic check (computers with several). `ideal`, not `exact`:
+// if it is unplugged later, the browser quietly uses the default one instead of failing.
+const micConstraints = () => {
+  let id = '';
+  try {
+    id = localStorage.getItem(MIC_KEY) || '';
+  } catch {
+    /* storage blocked */
+  }
+  return { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1, ...(id ? { deviceId: { ideal: id } } : {}) } };
+};
+export function setMicDevice(id) {
+  try {
+    if (id) localStorage.setItem(MIC_KEY, id);
+    else localStorage.removeItem(MIC_KEY);
+  } catch {
+    /* storage blocked */
+  }
+}
+export const chosenMicDevice = () => {
+  try {
+    return localStorage.getItem(MIC_KEY) || '';
+  } catch {
+    return '';
+  }
+};
+/** Microphones on this device: [{ id, label }]. Names appear only after the mic was allowed once. */
+export async function listMicrophones() {
+  try {
+    const all = await navigator.mediaDevices.enumerateDevices();
+    return all.filter((d) => d.kind === 'audioinput' && d.deviceId).map((d, i) => ({ id: d.deviceId, label: d.label || `Microphone ${i + 1}` }));
+  } catch {
+    return [];
+  }
+}
 
 function micError(err) {
   const name = err?.name || '';
@@ -158,7 +193,7 @@ function micError(err) {
 export async function checkMicrophone() {
   if (!recordingSupported()) return 'unsupported';
   try {
-    const stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+    const stream = await navigator.mediaDevices.getUserMedia(micConstraints());
     stream.getTracks().forEach((t) => t.stop());
     return 'ok';
   } catch (err) {
@@ -191,7 +226,7 @@ export function createSpeakingSession({ onLevel } = {}) {
     lastLoudAt = Date.now();
     if (!recordingSupported()) return { status: 'unsupported' };
     try {
-      stream = await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+      stream = await navigator.mediaDevices.getUserMedia(micConstraints());
     } catch (err) {
       console.warn('Microphone unavailable', err);
       active = false;

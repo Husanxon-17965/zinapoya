@@ -443,13 +443,21 @@ a.spn-sec:hover {
 .spx__parts li.is-now small {
   color: var(--spx-t);
 }
+.spx__parts li.is-off {
+  opacity: 0.45;
+}
 .spx__right {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px;
 }
 .spx__timer {
-  color: var(--sp-text);
-  font-size: 20px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--spx-c) 16%, transparent);
+  color: var(--spx-t);
+  font-size: 18px;
   font-weight: 700;
 }
 @media (max-width: 760px) {
