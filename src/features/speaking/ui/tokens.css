@@ -1,0 +1,291 @@
+/* =====================================================================
+   CEFR Speaking look (December 2026) — design tokens
+   ---------------------------------------------------------------------
+   From "Zinapoya Speaking Figma Guide.md", sections 4–6. Only pages inside
+   `.sp` (the Speaking section) use these; the rest of the site keeps its look.
+   Every name starts with --sp- so nothing clashes with the older tokens.
+
+   Colour rules:
+     green  = the main colour: main buttons, links, selected tabs, score rings
+     coral  = voice only: mic, recording, play, the live wave
+     amber  = thinking time: prep timer, "get ready"
+     parts  = 1.1 coral · 1.2 amber · 2 rose · 3 peach (small things only)
+   Dark is the default; light mode is a soft mint → peach → butter page.
+   ===================================================================== */
+
+.sp {
+  /* ---- Base (4.1) ---- */
+  --sp-bg-page: #050f20;
+  --sp-bg-page-fill: #050f20; /* the page background (light mode: a gradient) */
+  --sp-bg-card: rgba(11, 24, 48, 0.75);
+  --sp-bg-inner: #0a1730;
+  --sp-bg-soft: rgba(255, 255, 255, 0.05);
+  --sp-bg-soft-hover: rgba(255, 255, 255, 0.08);
+  --sp-line: rgba(255, 255, 255, 0.08);
+  --sp-line-strong: rgba(255, 255, 255, 0.15);
+  --sp-text: #f4f1ec;
+  --sp-text-2: #d7dce6;
+  --sp-muted: #a9b3c7;
+  --sp-faint: #7e8aa3;
+
+  /* ---- Main colour: CEFR green (4.2) ---- */
+  --sp-green: #34d399;
+  --sp-green-600: #10b981;
+  --sp-green-text: #6ee7b7;
+  --sp-green-pale: #a7f3d0;
+  --sp-green-tint: rgba(52, 211, 153, 0.13);
+  --sp-green-line: rgba(52, 211, 153, 0.45);
+  --sp-on-green: #03241a;
+  --sp-btn-fill: linear-gradient(135deg, var(--sp-green) 0%, var(--sp-green-600) 100%);
+
+  /* ---- Speaking colours: voice and parts (4.3). *-text = readable as text on this mode ---- */
+  --sp-coral: #ff6b4a;
+  --sp-coral-text: #ff9f88;
+  --sp-amber: #ffb547;
+  --sp-amber-text: #ffb547;
+  --sp-rose: #ff4f8b;
+  --sp-rose-text: #ff7fa8;
+  --sp-peach: #ffd3c2;
+  --sp-peach-text: #ffd3c2;
+  --sp-on-color: #1a0a05;
+  /* Tints: the same colour at ~15% behind its text (chips, soft boxes). */
+  --sp-coral-tint: rgba(255, 107, 74, 0.15);
+  --sp-amber-tint: rgba(255, 181, 71, 0.15);
+  --sp-rose-tint: rgba(255, 79, 139, 0.15);
+  --sp-peach-tint: rgba(255, 211, 194, 0.14);
+
+  /* Each exam part has its own colour (part number, tag, progress bar). */
+  --sp-part-11: var(--sp-coral);
+  --sp-part-12: var(--sp-amber);
+  --sp-part-2: var(--sp-rose);
+  --sp-part-3: var(--sp-peach);
+  --sp-part-11-text: var(--sp-coral-text);
+  --sp-part-12-text: var(--sp-amber-text);
+  --sp-part-2-text: var(--sp-rose-text);
+  --sp-part-3-text: var(--sp-peach-text);
+
+  /* ---- Section colours: top switcher only (4.4) ---- */
+  --sp-sec-speaking: #ff6b4a;
+  --sp-sec-speaking-text: #ff9f88;
+  --sp-sec-writing: #8b7cff;
+  --sp-sec-writing-text: #c9c2ff;
+  --sp-sec-reading: #fbbf24;
+  --sp-sec-reading-text: #fde68a;
+  --sp-sec-listening: #38bdf8;
+  --sp-sec-listening-text: #a5defa;
+
+  /* ---- Mic orb (8.5) ---- */
+  --sp-orb: radial-gradient(circle at 35% 30%, #ff8a6b 0%, #ff4f8b 55%, #b8235e 100%);
+
+  /* ---- Fonts (5) ---- */
+  --sp-font-title: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --sp-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---- Spacing (6.1): use only these ---- */
+  --sp-4: 4px;
+  --sp-6: 6px;
+  --sp-8: 8px;
+  --sp-10: 10px;
+  --sp-12: 12px;
+  --sp-14: 14px;
+  --sp-16: 16px;
+  --sp-18: 18px;
+  --sp-22: 22px;
+  --sp-24: 24px;
+  --sp-28: 28px;
+  --sp-32: 32px;
+  --sp-40: 40px;
+  --sp-64: 64px;
+  --sp-content: 1240px; /* max content width (6.4) */
+
+  /* ---- Corners (6.2) ---- */
+  --sp-r-pill: 999px;
+  --sp-r-sm: 12px; /* small buttons, inputs, small boxes */
+  --sp-r-btn: 14px;
+  --sp-r-card: 22px;
+  --sp-r-panel: 30px; /* big panels: result hero, chat */
+
+  /* ---- Effects (6.3) ---- */
+  --sp-glow-hover: 0 20px 50px -24px rgba(52, 211, 153, 0.45);
+  --sp-glow-btn: 0 12px 30px -10px rgba(52, 211, 153, 0.6);
+  --sp-glow-voice: 0 30px 90px -20px rgba(255, 79, 139, 0.7);
+  --sp-card-shadow: none; /* dark mode has no card shadows */
+  --sp-glass: blur(10px);
+  --sp-prism-opacity: 0.18;
+  --sp-glow-top: radial-gradient(ellipse 800px 700px at 50% -10%, rgba(52, 211, 153, 0.12), transparent 70%);
+
+  /* ---- Motion (11) ---- */
+  --sp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sp-fast: 0.2s;
+  --sp-normal: 0.25s;
+}
+
+/* A page built in the new look (the old Speaking pages keep their look until they are redone). */
+.sp .sp-page {
+  min-height: 100%;
+  color: var(--sp-text);
+  font-family: var(--sp-font);
+  background: var(--sp-glow-top), var(--sp-bg-page-fill);
+}
+
+/* ---- Light mode (10): not plain white. Coloured TEXT uses the darker values. ---- */
+:root[data-theme='light'] .sp {
+  --sp-bg-page: #eaf6ef;
+  --sp-bg-page-fill: linear-gradient(160deg, #ddf3e6 0%, #fff1e8 50%, #fff5da 100%);
+  --sp-bg-card: rgba(255, 253, 248, 0.9);
+  --sp-bg-inner: #fffdf8;
+  --sp-bg-soft: rgba(11, 27, 51, 0.05);
+  --sp-bg-soft-hover: rgba(11, 27, 51, 0.08);
+  --sp-line: rgba(11, 27, 51, 0.1);
+  --sp-line-strong: rgba(11, 27, 51, 0.16);
+  --sp-text: #0b1b33;
+  --sp-text-2: #26354d;
+  --sp-muted: #4a5a70;
+  --sp-faint: #66758c;
+
+  --sp-green: #10b981;
+  --sp-green-600: #059669;
+  --sp-green-text: #047857;
+  --sp-green-pale: #065f46;
+  --sp-green-tint: rgba(16, 185, 129, 0.14);
+  --sp-green-line: rgba(5, 150, 105, 0.45);
+
+  --sp-coral-text: #c2410c;
+  --sp-amber-text: #b45309;
+  --sp-rose-text: #be185d;
+  --sp-peach-text: #9a3412;
+
+  --sp-sec-speaking-text: #c2410c;
+  --sp-sec-writing-text: #5b4bd6;
+  --sp-sec-reading-text: #a16207;
+  --sp-sec-listening-text: #0369a1;
+
+  --sp-card-shadow: 0 12px 30px -20px rgba(11, 27, 51, 0.28);
+  --sp-prism-opacity: 0.24;
+  --sp-glow-top: radial-gradient(ellipse 800px 700px at 50% -10%, rgba(16, 185, 129, 0.14), transparent 70%);
+}
+
+/* ---- Text styles (5). Never under 12 px. ---- */
+.sp .sp-display-xl,
+.sp .sp-display-l,
+.sp .sp-h1,
+.sp .sp-h2,
+.sp .sp-h3,
+.sp .sp-h4 {
+  margin: 0;
+  font-family: var(--sp-font-title);
+  font-weight: 700;
+  color: var(--sp-text);
+}
+.sp .sp-display-xl {
+  font-size: 64px;
+  line-height: 64px;
+}
+.sp .sp-display-l {
+  font-size: 52px;
+  line-height: 56px;
+}
+.sp .sp-h1 {
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+}
+.sp .sp-h2 {
+  font-size: 34px;
+  line-height: 42px;
+}
+.sp .sp-h3 {
+  font-size: 26px;
+  line-height: 32px;
+}
+.sp .sp-h4 {
+  font-size: 22px;
+  line-height: 28px;
+}
+.sp .sp-body-l {
+  font-size: 18px;
+  line-height: 30px;
+  color: var(--sp-text-2);
+}
+.sp .sp-body {
+  font-size: 16px;
+  line-height: 24px;
+}
+.sp .sp-body-strong {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.sp .sp-body-s {
+  font-size: 15px;
+  line-height: 22px;
+}
+.sp .sp-label {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.sp .sp-label-s {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+}
+.sp .sp-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--sp-muted);
+}
+.sp .sp-num {
+  font-family: var(--sp-font-title);
+  font-variant-numeric: tabular-nums;
+}
+/* Long text stays readable: lines under ~75 characters. */
+.sp .sp-measure {
+  max-width: 680px;
+}
+
+/* Phones: titles scale down so they never overflow. */
+@media (max-width: 640px) {
+  .sp .sp-display-xl {
+    font-size: 52px;
+    line-height: 52px;
+  }
+  .sp .sp-display-l {
+    font-size: 38px;
+    line-height: 42px;
+  }
+  .sp .sp-h1 {
+    font-size: 30px;
+    line-height: 34px;
+  }
+  .sp .sp-h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+  .sp .sp-h3 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+}
+
+/* Respect "reduce motion" (phone setting) and the site's own motion switch (data-motion="off"):
+   no moving prisms, pulses or waves for people who turned it off. */
+:root[data-motion='off'] .sp *,
+:root[data-motion='off'] .sp *::before,
+:root[data-motion='off'] .sp *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp *,
+  .sp *::before,
+  .sp *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

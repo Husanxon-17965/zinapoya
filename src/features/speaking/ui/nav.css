@@ -1,0 +1,468 @@
+/* Speaking menus (SpeakingNav.jsx, ExamBar.jsx) — guide 8.3 and 13. */
+
+/* The whole Speaking section sits on the Speaking page colour (dark navy / light 3-colour mix). */
+.sp-app {
+  background: var(--sp-glow-top), var(--sp-bg-page-fill);
+  background-attachment: fixed;
+  color: var(--sp-text);
+}
+
+/* ---------- Top bar ---------- */
+.spn {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--sp-bg-page) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--sp-line);
+  font-family: var(--sp-font);
+}
+.spn__top,
+.spn__sub {
+  max-width: var(--sp-content);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+.spn__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.spn__left,
+.spn__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.spn__logo {
+  display: inline-flex;
+  text-decoration: none;
+  color: var(--sp-text);
+}
+.spn__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  padding: 5px 12px 5px 8px;
+  border-radius: var(--sp-r-pill);
+  background: var(--sp-green-tint);
+  color: var(--sp-green-text);
+  font: 700 13px/18px var(--sp-font);
+  text-decoration: none;
+  transition: background-color var(--sp-fast);
+}
+.spn__back:hover {
+  background: color-mix(in srgb, var(--sp-green) 22%, transparent);
+}
+.spn__login {
+  color: var(--sp-text);
+  font: 600 14px/20px var(--sp-font);
+  text-decoration: none;
+  padding: 8px 4px;
+}
+.spn__login:hover {
+  color: var(--sp-green-text);
+}
+.spn__right .sp-btn {
+  min-height: 40px;
+  padding: 9px 16px;
+}
+
+/* ---------- Section switcher ---------- */
+.spn-sections {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--sp-bg-soft);
+  border: 1px solid var(--sp-line);
+}
+.spn-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: 600 14px/20px var(--sp-font);
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--c-text, var(--sp-text-2));
+  transition: background-color var(--sp-fast);
+}
+a.spn-sec:hover {
+  background: var(--sp-bg-soft-hover);
+}
+.spn-sec.is-on {
+  background: color-mix(in srgb, var(--sp-sec-speaking) 14%, transparent);
+  border-color: color-mix(in srgb, var(--sp-sec-speaking) 45%, transparent);
+  color: var(--sp-sec-speaking-text);
+}
+.spn-sec--writing {
+  --c: var(--sp-sec-writing);
+  --c-text: var(--sp-sec-writing-text);
+}
+.spn-sec--reading {
+  --c: var(--sp-sec-reading);
+  --c-text: var(--sp-sec-reading-text);
+}
+.spn-sec--listening {
+  --c: var(--sp-sec-listening);
+  --c-text: var(--sp-sec-listening-text);
+}
+.spn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.spn-sec.is-soon {
+  opacity: 0.6;
+  cursor: default;
+}
+.spn-sec small {
+  font: 700 10px/14px var(--sp-font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sp-faint);
+}
+
+/* ---------- Light / dark switch ---------- */
+.spn-theme {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--sp-r-pill);
+  background: var(--sp-bg-soft);
+  border: 1px solid var(--sp-line);
+}
+.spn-theme button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--sp-fast),
+    color var(--sp-fast);
+}
+.spn-theme button.is-on {
+  background: var(--sp-text);
+  color: var(--sp-bg-page);
+}
+.spn-theme button:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: 1px;
+}
+.spn__menu-theme {
+  display: none;
+}
+
+/* ---------- Streak ---------- */
+.spn-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: var(--sp-r-pill);
+  background: var(--sp-amber-tint);
+  color: var(--sp-amber-text);
+  font: 700 15px/18px var(--sp-font);
+}
+
+/* ---------- Tab bar ---------- */
+.spn__sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid var(--sp-line);
+}
+.spn-tabs {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.spn-tabs::-webkit-scrollbar {
+  display: none;
+}
+.spn-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 15px;
+  border: 0;
+  background: none;
+  color: var(--sp-muted);
+  font: 600 14px/20px var(--sp-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--sp-fast);
+}
+.spn-tab:hover {
+  color: var(--sp-text);
+}
+.spn-tab.is-on {
+  color: var(--sp-text);
+}
+/* Active tab: a 2 px green line at the bottom. */
+.spn-tab.is-on::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--sp-green);
+}
+.spn-tab:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: -4px;
+  border-radius: 10px;
+}
+.spn__mock {
+  flex: none;
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+/* ---------- Bottom tab bar (phones) ---------- */
+.spn-bottom {
+  display: none;
+}
+
+/* The guest banner and the main area inside the Speaking look. */
+.sp-app .guest-banner {
+  max-width: var(--sp-content);
+  margin: 14px auto 0;
+  border-radius: var(--sp-r-card);
+  background: var(--sp-bg-card);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-text-2);
+}
+
+/* The switcher does not fit in the top bar (measured in SpeakingNav): the bar copy is kept in place
+   but invisible (so it can be measured again), and a copy shows on its own row under the top bar. */
+.spn--stacked .spn-sections--bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Shrunk to a point so it cannot make the page wider (its scrollWidth is still measurable). */
+  transform: scale(0);
+}
+.spn-sections--row {
+  display: flex;
+  max-width: calc(100% - 64px);
+  width: fit-content;
+  margin: 0 32px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.spn-sections--row::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1241px) {
+  .spn-sections--row {
+    margin-left: calc((100% - var(--sp-content)) / 2 + 32px);
+  }
+}
+
+/* Phones (guide 13): top bar = logo + streak + avatar, sections scroll in a row, tabs at the bottom. */
+@media (max-width: 760px) {
+  .spn__top {
+    padding: 10px 16px;
+    gap: 10px;
+  }
+  .spn__left,
+  .spn__right {
+    gap: 8px;
+  }
+  .spn__wide,
+  .spn__login {
+    display: none;
+  }
+  .spn__menu-theme {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  .spn-sections--row {
+    margin: 0 16px 10px;
+    max-width: calc(100% - 32px);
+  }
+  .spn__sub {
+    display: none;
+  }
+  .spn-bottom {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    justify-content: space-around;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--sp-bg-page) 92%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--sp-line);
+  }
+  .spn-bottom .spn-tab {
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    min-height: 52px; /* tap target */
+    padding: 6px 2px;
+    font-size: 11px;
+    line-height: 14px;
+    border-radius: 12px;
+  }
+  .spn-bottom .spn-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spn-bottom .spn-tab.is-on {
+    color: var(--sp-green-text);
+    background: var(--sp-green-tint);
+  }
+  .spn-bottom .spn-tab.is-on::after {
+    display: none;
+  }
+  .sp-app .guest-banner {
+    margin: 10px 16px 0;
+  }
+}
+@media (max-width: 400px) {
+  .spn__logo .logo__text,
+  .spn__logo svg + span {
+    display: none;
+  }
+}
+
+/* ---------- Exam bar (ExamBar.jsx) ---------- */
+.spx {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--sp-bg-page) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--sp-font);
+  --spx-c: var(--sp-coral);
+  --spx-t: var(--sp-coral-text);
+}
+.spx--prep {
+  --spx-c: var(--sp-amber);
+  --spx-t: var(--sp-amber-text);
+}
+.spx__in {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 600px) 1fr;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--sp-content);
+  margin: 0 auto;
+  padding: 16px 32px;
+}
+.spx__status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--spx-t);
+  font: 700 13px/18px var(--sp-font);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.spx__dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--spx-c);
+  animation: spx-blink 1.4s ease-in-out infinite;
+}
+@keyframes spx-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.spx__parts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.spx__parts li {
+  display: grid;
+  gap: 6px;
+}
+.spx__track {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--sp-bg-soft-hover);
+  overflow: hidden;
+}
+.spx__track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--spx-c);
+  transition: width 0.4s var(--sp-ease);
+}
+.spx__parts li.is-done .spx__track span {
+  background: var(--sp-green);
+}
+.spx__parts small {
+  color: var(--sp-faint);
+  font: 600 12px/16px var(--sp-font);
+}
+.spx__parts li.is-now small {
+  color: var(--spx-t);
+}
+.spx__right {
+  display: flex;
+  justify-content: flex-end;
+}
+.spx__timer {
+  color: var(--sp-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .spx__in {
+    grid-template-columns: 1fr auto;
+    gap: 10px 14px;
+    padding: 12px 16px;
+  }
+  .spx__parts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .spx__status {
+    font-size: 12px;
+  }
+}

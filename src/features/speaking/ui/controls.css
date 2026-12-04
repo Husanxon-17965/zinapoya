@@ -1,0 +1,252 @@
+/* Speaking buttons, chips, tags and pills (guide 8.1, 8.2). Colours come only from tokens.css. */
+
+.sp-icon {
+  flex: none;
+  display: block;
+}
+
+/* ---------- Button ---------- */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px; /* tap target */
+  padding: 11px 16px;
+  border-radius: var(--sp-r-btn);
+  border: 1px solid transparent;
+  font: 600 14px/20px var(--sp-font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--sp-fast) var(--sp-ease),
+    box-shadow var(--sp-fast) var(--sp-ease),
+    background-color var(--sp-fast),
+    border-color var(--sp-fast),
+    color var(--sp-fast);
+}
+.sp-btn--l {
+  min-height: 56px;
+  padding: 17px 28px;
+  border-radius: 16px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.sp-btn:focus-visible,
+.sp-ibtn:focus-visible,
+.sp-chip:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: 2px;
+}
+.sp-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+.sp-btn:disabled,
+.sp-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.sp-btn--primary {
+  background: var(--sp-btn-fill);
+  color: var(--sp-on-green);
+}
+.sp-btn--primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--sp-glow-btn);
+}
+.sp-btn--secondary {
+  background: transparent;
+  border-color: var(--sp-line-strong);
+  color: var(--sp-text);
+}
+.sp-btn--secondary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--sp-green-line);
+  background: var(--sp-bg-soft);
+}
+.sp-btn--voice {
+  background: var(--sp-coral);
+  color: var(--sp-on-color);
+}
+.sp-btn--voice:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--sp-coral) 70%, transparent);
+}
+.sp-btn--ghost {
+  min-height: 0;
+  padding: 6px 4px;
+  background: transparent;
+  color: var(--sp-green-text);
+}
+.sp-btn--ghost:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Icon button ---------- */
+.sp-ibtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--s, 40px);
+  height: var(--s, 40px);
+  flex: none;
+  padding: 0;
+  border-radius: var(--sp-r-sm);
+  border: 1px solid transparent;
+  color: var(--sp-text);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform var(--sp-fast) var(--sp-ease),
+    background-color var(--sp-fast),
+    border-color var(--sp-fast),
+    box-shadow var(--sp-fast);
+}
+.sp-ibtn.is-round {
+  border-radius: 50%;
+}
+.sp-ibtn--soft {
+  background: var(--sp-bg-soft);
+}
+.sp-ibtn--soft:hover {
+  background: var(--sp-bg-soft-hover);
+}
+.sp-ibtn--outline {
+  background: transparent;
+  border-color: var(--sp-line-strong);
+}
+.sp-ibtn--outline:hover {
+  border-color: var(--sp-green-line);
+}
+.sp-ibtn--voice {
+  background: var(--sp-coral);
+  color: var(--sp-on-color);
+}
+.sp-ibtn--voice:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--sp-coral) 75%, transparent);
+}
+.sp-ibtn--green {
+  background: var(--sp-btn-fill);
+  color: var(--sp-on-green);
+}
+
+/* ---------- Filter chip ---------- */
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: var(--sp-r-pill);
+  border: 1px solid var(--sp-line-strong);
+  background: transparent;
+  color: var(--sp-text-2);
+  font: 500 13px/18px var(--sp-font);
+  cursor: pointer;
+  transition:
+    background-color var(--sp-fast),
+    border-color var(--sp-fast),
+    color var(--sp-fast);
+}
+.sp-chip:hover {
+  border-color: var(--sp-green-line);
+  color: var(--sp-text);
+}
+.sp-chip.is-on {
+  background: var(--sp-green-tint);
+  border-color: var(--sp-green-line);
+  color: var(--sp-green-text);
+  font-weight: 600;
+}
+
+/* ---------- Tags ---------- */
+.sp-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--sp-r-pill);
+  background: var(--tag-bg, var(--sp-bg-soft));
+  color: var(--tag-fg, var(--sp-text-2));
+  font: 600 12px/18px var(--sp-font);
+  white-space: nowrap;
+}
+.sp-tag--level {
+  --tag-bg: var(--sp-amber-tint);
+  --tag-fg: var(--sp-amber-text);
+  font-family: var(--sp-font-title);
+}
+.sp-tag--level.is-now {
+  --tag-bg: var(--sp-green-tint);
+  --tag-fg: var(--sp-green-text);
+}
+
+/* ---------- Stat pill ---------- */
+.sp-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--sp-r-pill);
+  background: var(--sp-bg-soft);
+  border: 1px solid var(--sp-line);
+  color: var(--sp-text-2);
+  font: 500 13px/18px var(--sp-font);
+  white-space: nowrap;
+}
+.sp-pill--green {
+  background: var(--sp-green-tint);
+  color: var(--sp-green-text);
+}
+.sp-pill--coral {
+  background: var(--sp-coral-tint);
+  color: var(--sp-coral-text);
+}
+.sp-pill--amber {
+  background: var(--sp-amber-tint);
+  color: var(--sp-amber-text);
+}
+.sp-pill--rose {
+  background: var(--sp-rose-tint);
+  color: var(--sp-rose-text);
+}
+
+/* ---------- Card (base for every Speaking card) ---------- */
+.sp-card {
+  position: relative;
+  padding: 22px;
+  border-radius: var(--sp-r-card);
+  background: var(--sp-bg-card);
+  border: 1px solid var(--sp-line);
+  box-shadow: var(--sp-card-shadow);
+  backdrop-filter: var(--sp-glass);
+  -webkit-backdrop-filter: var(--sp-glass);
+}
+/* A card that opens something: lifts, turns green, glows (guide 11 "Card hover"). */
+.sp-card--link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--sp-normal) var(--sp-ease),
+    border-color var(--sp-normal),
+    box-shadow var(--sp-normal);
+}
+.sp-card--link:hover {
+  transform: translateY(-5px);
+  border-color: var(--sp-green-line);
+  box-shadow: var(--sp-glow-hover), var(--sp-card-shadow);
+}
+.sp-card--link:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: 3px;
+}
+.sp-card--panel {
+  padding: 30px;
+  border-radius: var(--sp-r-panel);
+}

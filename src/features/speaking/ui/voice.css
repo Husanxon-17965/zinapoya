@@ -1,0 +1,213 @@
+/* Speaking voice parts (voice.jsx). Only transform / opacity animate, so phones stay smooth. */
+
+/* ---------- Wave ---------- */
+.sp-wave {
+  --amp: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 56px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.sp-wave__bar {
+  flex: 1 1 0;
+  max-width: 6px;
+  min-width: 1px;
+  height: var(--h);
+  border-radius: 3px;
+  background: var(--sp-coral);
+  transform-origin: center;
+}
+.sp-wave__bar.c1 {
+  background: var(--sp-amber);
+}
+.sp-wave__bar.c2 {
+  background: var(--sp-rose);
+}
+/* Live: each bar jumps at its own speed (0.9–1.1 s), so the wave looks like a voice. */
+.sp-wave--live .sp-wave__bar {
+  animation: sp-wave-jump var(--t) ease-in-out var(--d) infinite alternate;
+}
+@keyframes sp-wave-jump {
+  0% {
+    transform: scaleY(calc(0.25 * var(--amp)));
+  }
+  100% {
+    transform: scaleY(var(--amp));
+  }
+}
+/* Played: coral up to where you are, faint after. */
+.sp-wave--played {
+  height: 40px;
+  gap: 2px;
+}
+.sp-wave--played .sp-wave__bar {
+  background: var(--sp-line-strong);
+  height: calc(var(--h) * 0.72);
+  transition: background-color 0.15s;
+}
+.sp-wave--played .sp-wave__bar.is-played {
+  background: var(--sp-coral);
+}
+.sp-wave--small {
+  height: 24px;
+  gap: 2px;
+  justify-content: flex-start;
+}
+.sp-wave--small .sp-wave__bar {
+  max-width: 3px;
+  height: calc(var(--h) * 0.42);
+  background: currentColor;
+  opacity: 0.75;
+}
+
+/* ---------- Audio player ---------- */
+.sp-player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px 10px 10px;
+  border-radius: 16px;
+  background: var(--sp-bg-soft);
+  border: 1px solid var(--sp-line);
+}
+.sp-player__play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sp-coral);
+  color: var(--sp-on-color);
+  cursor: pointer;
+  transition: transform var(--sp-fast) var(--sp-ease);
+}
+.sp-player__play:hover:not(:disabled) {
+  transform: scale(1.06);
+}
+.sp-player__play:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.sp-player__play:focus-visible,
+.sp-player__wave:focus-visible {
+  outline: 2px solid var(--sp-green);
+  outline-offset: 2px;
+}
+.sp-player__wave {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.sp-player__time {
+  flex: none;
+  color: var(--sp-muted);
+  font-size: 13px;
+}
+
+/* ---------- Mic orb ---------- */
+.sp-orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+}
+.sp-orb__core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--sp-orb);
+  color: #fff;
+  box-shadow: var(--sp-glow-voice);
+  transform: scale(var(--lvl, 1));
+  transition: transform 0.12s linear;
+}
+.sp-orb__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--sp-coral);
+  opacity: 0;
+}
+/* 3 rings grow and fade one after another (2.6 s). */
+.sp-orb.is-active .sp-orb__ring {
+  animation: sp-orb-pulse 2.6s ease-out infinite;
+}
+.sp-orb.is-active .sp-orb__ring:nth-child(2) {
+  animation-delay: 0.87s;
+}
+.sp-orb.is-active .sp-orb__ring:nth-child(3) {
+  animation-delay: 1.73s;
+}
+@keyframes sp-orb-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ---------- Prep bar ---------- */
+.sp-prep {
+  display: grid;
+  gap: 12px;
+}
+.sp-prep__bar {
+  position: relative;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--sp-amber-tint);
+  overflow: hidden;
+}
+.sp-prep__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--sp-amber);
+  transition: width 1s linear;
+}
+/* A white light slides across the bar (2.2 s loop). */
+.sp-prep__shine {
+  position: absolute;
+  inset: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: sp-prep-shine 2.2s ease-in-out infinite;
+}
+@keyframes sp-prep-shine {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(380%);
+  }
+}
+.sp-prep__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.sp-prep__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sp-amber-text);
+  font-size: 28px;
+  font-weight: 700;
+}

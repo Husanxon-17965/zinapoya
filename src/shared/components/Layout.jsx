@@ -1,10 +1,11 @@
 import { Suspense, useLayoutEffect, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import Avatar from './Avatar.jsx';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import LangSwitch from './LangSwitch.jsx';
 import { useT } from '../../i18n/index.js';
 import { useApp } from '../../app/state.jsx';
-import { aiEnabled, api, isLocalMode } from '../lib/api.js';
+import { aiEnabled, isLocalMode } from '../lib/api.js';
+import UserMenu from './UserMenu.jsx';
+import SpeakingNav from '../../features/speaking/ui/SpeakingNav.jsx';
 import Icon from './Icon.jsx';
 import CoachChat from './CoachChat.jsx';
 import ThemeToggle from './ThemeToggle.jsx';
@@ -103,22 +104,20 @@ function useFitsOrIcons(ref, deps) {
 }
 
 export default function Layout() {
-  const { user, profile, stats, attemptsReady, loadError, areas } = useApp();
-  const navigate = useNavigate();
+  const { user, stats, attemptsReady, loadError, areas } = useApp();
   const t = useT();
   const returning = useReturning();
-  const menuRef = useRef(null);
   const areaMenuRef = useRef(null);
   const routeArea = useRouteArea();
   const { pathname } = useLocation();
   const current = routeArea && areaById(routeArea);
-  const name = profile?.name || user?.name || '';
   // Games, words, progress… belong to CEFR practice; other areas get their own pages later.
   const isCefr = routeArea === 'cefr';
   let links = isCefr ? CEFR_MENUS[cefrSection(pathname)] : current ? [[areaPath(current.id), 'home', 'Home']] : [];
   if (!user) links = links.filter(([to]) => !GUEST_HIDDEN.includes(to));
   // "My learning" lives in the area switcher and the teacher's class in the account menu, so the bar stays short.
-  const isTeacher = profile?.role === 'teacher';
+  // The Speaking section has its own menus (top bar + tabs, guide 8.3): features/speaking/ui/SpeakingNav.jsx.
+  const speaking = isCefr && cefrSection(pathname) === 'speaking';
   const navRef = useRef(null);
   const navFit = useFitsOrIcons(navRef, [links.length, t]);
   const closeAreaMenu = () => areaMenuRef.current?.removeAttribute('open');
@@ -126,7 +125,11 @@ export default function Layout() {
   const menuAreas = user ? AREAS.filter((a) => areas.includes(a.id)) : AREAS;
 
   return (
-    <div className="app">
+    // `sp` = the Speaking section: its pages can use the new Speaking look (features/speaking/ui/tokens.css).
+    <div className={`app ${speaking ? 'sp sp-app' : ''}`}>
+      {speaking ? (
+        <SpeakingNav />
+      ) : (
       <header className="topbar">
         <Link to="/" className="logo" title={t('Zinapoya homepage')}>
           <Logo />
@@ -177,40 +180,7 @@ export default function Layout() {
           {user ? (
             <>
               <span className="streak" title={t('Days in a row')}>🔥 {stats.streak}</span>
-              <details className="usermenu" ref={menuRef}>
-                <summary aria-label={t('Account menu')}>
-                  <Avatar name={name} url={profile?.avatar_url} size={40} />
-                </summary>
-                <div className="usermenu__panel">
-                  <strong>{name}</strong>
-                  <small>{user.email}</small>
-                  <Link className="btn btn--small" to="/profile" onClick={() => menuRef.current?.removeAttribute('open')}>
-                    👤 {t('My profile')}
-                  </Link>
-                  {isTeacher && (
-                    <Link className="btn btn--small" to="/teacher" onClick={() => menuRef.current?.removeAttribute('open')}>
-                      🧑‍🏫 {t('Class')}
-                    </Link>
-                  )}
-                  {profile && 'onboarded_at' in profile && (
-                    <Link className="btn btn--ghost btn--small" to="/welcome?edit=1&next=%2Fmy" onClick={() => menuRef.current?.removeAttribute('open')}>
-                      📝 {t('About you')}
-                    </Link>
-                  )}
-                  <button
-                    className="btn btn--ghost btn--small"
-                    onClick={async () => {
-                      await api.signOut();
-                      navigate('/');
-                    }}
-                  >
-                    {t('Log out')}
-                  </button>
-                  <Link className="usermenu__privacy" to="/privacy" onClick={() => menuRef.current?.removeAttribute('open')}>
-                    {t('Privacy policy')}
-                  </Link>
-                </div>
-              </details>
+              <UserMenu />
             </>
           ) : (
             <span className="topbar__guest">
@@ -232,6 +202,7 @@ export default function Layout() {
           )}
         </div>
       </header>
+      )}
 
       {!user && (
         <div className="guest-banner">
@@ -281,7 +252,7 @@ export default function Layout() {
 
       {aiEnabled && isCefr && user && <CoachChat topic={cefrSection(pathname) === 'writing' ? 'writing' : 'speaking'} />}
 
-      <nav className={`bottomnav ${links.length < 2 ? 'bottomnav--none' : ''}`}>
+      <nav className={`bottomnav ${links.length < 2 || speaking ? 'bottomnav--none' : ''}`}>
         {links.map(([to, icon, label]) => (
           <NavLink key={to} to={to} className={() => (isOn(to, pathname) ? 'active' : '')}>
             <Icon name={icon} className="nav-ico" />

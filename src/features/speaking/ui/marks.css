@@ -1,0 +1,78 @@
+/* Answer text with marks (MarkedText.jsx). */
+.sp-marked__text {
+  margin: 0;
+  color: var(--sp-text-2);
+  font: 400 18px/30px var(--sp-font);
+  max-width: 760px;
+}
+.sp-mk {
+  border-radius: 4px;
+}
+.sp-mk--good {
+  padding: 1px 5px;
+  background: var(--sp-green-tint);
+  color: var(--sp-green-pale);
+}
+.sp-mk--fix del {
+  color: var(--sp-rose-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.sp-mk--fix ins {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--sp-rose-tint);
+  color: var(--sp-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.sp-mk--filler {
+  color: var(--sp-coral-text);
+  text-decoration: underline wavy var(--sp-coral);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+/* Words only screen readers hear ("Mistake:", "Better:"…). */
+.sp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Legend ---------- */
+.sp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 18px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--sp-line);
+  list-style: none;
+  color: var(--sp-muted);
+  font: 500 13px/18px var(--sp-font);
+}
+.sp-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-legend__key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.sp-legend__key--good {
+  background: color-mix(in srgb, var(--sp-green) 60%, transparent);
+}
+.sp-legend__key--fix {
+  background: color-mix(in srgb, var(--sp-rose) 60%, transparent);
+}
+.sp-legend__key--filler {
+  height: 3px;
+  width: 14px;
+  border-radius: 2px;
+  background: var(--sp-coral);
+}

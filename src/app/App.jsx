@@ -57,6 +57,8 @@ const LetterPuzzle = page(() => import('../features/writing/games/LetterPuzzle.j
 const FixTheMistake = page(() => import('../features/writing/games/FixTheMistake.jsx'));
 const WritingWords = page(() => import('../features/writing/words/WordsHome.jsx'));
 const WritingWordPack = page(() => import('../features/writing/words/WordPack.jsx'));
+// Speaking look cheat sheet: only on the local dev server, never on the live site.
+const StyleGuide = import.meta.env.DEV ? page(() => import('../features/speaking/pages/StyleGuide.jsx')) : null;
 
 export function PageLoading() {
   return (
@@ -178,6 +180,7 @@ function Screens() {
           <Route path="/my" element={<Gate why="Log in to see your areas and progress."><MyLearning /></Gate>} />
           <Route path="/cefr" element={<CefrHub />} />
           <Route path="/speaking" element={<Home />} />
+          {StyleGuide && <Route path="/speaking/style" element={<StyleGuide />} />}
           {AREAS.filter((a) => a.id !== 'cefr').map((a) => (
             <Route key={a.id} path={areaPath(a.id)} element={<AreaMain areaId={a.id} />} />
           ))}

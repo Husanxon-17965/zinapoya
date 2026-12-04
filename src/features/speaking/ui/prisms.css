@@ -1,0 +1,46 @@
+/* Floating prisms behind a Speaking page (Prisms.jsx). Only transform moves, so it stays smooth on phones. */
+.sp-stage {
+  position: relative;
+  isolation: isolate;
+}
+.sp-stage > :not(.sp-prisms) {
+  position: relative;
+  z-index: 1;
+}
+.sp-prisms {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sp-prism {
+  position: absolute;
+  opacity: var(--sp-prism-opacity);
+  transform: translate(-50%, 0) rotate(var(--rot));
+  animation: sp-prism-drift var(--dur) ease-in-out var(--delay) infinite alternate;
+  will-change: transform;
+}
+@keyframes sp-prism-drift {
+  0% {
+    transform: translate(-50%, 0) rotate(var(--rot));
+  }
+  33% {
+    transform: translate(calc(-50% + 40px), -26px) rotate(calc(var(--rot) + 12deg));
+  }
+  66% {
+    transform: translate(calc(-50% - 22px), 34px) rotate(calc(var(--rot) - 8deg));
+  }
+  100% {
+    transform: translate(calc(-50% + 14px), -40px) rotate(calc(var(--rot) + 20deg));
+  }
+}
+/* Phones: smaller and fewer, so they never sit behind text. */
+@media (max-width: 640px) {
+  .sp-prism {
+    scale: 0.6;
+  }
+  .sp-prism:nth-child(n + 3) {
+    display: none;
+  }
+}

@@ -62,6 +62,12 @@ function Chat({ topic }) {
   const QUICK = cfg.quick;
   const KEY = cfg.key;
   const [open, setOpen] = useState(false);
+  // The Speaking tab bar's "AI coach" tab opens this panel (event from features/speaking/ui/SpeakingNav.jsx).
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener('zp-open-coach', show);
+    return () => window.removeEventListener('zp-open-coach', show);
+  }, []);
   const [messages, setMessages] = useState(() => load(cfg));
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
