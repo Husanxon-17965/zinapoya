@@ -209,9 +209,9 @@ function PracticeDays({ attempts }) {
         <h2 id="pg-days-h" className="sp-h3">
           {t('Practice days')}
         </h2>
-        <span className="pg-muted">{t('{n} days in the last 18 weeks', { n: active })}</span>
+        <span className="pg-muted">{active === 1 ? t('1 day in the last 18 weeks') : t('{n} days in the last 18 weeks', { n: active })}</span>
       </div>
-      <div className="pg-heat" role="img" aria-label={t('{n} days in the last 18 weeks', { n: active })}>
+      <div className="pg-heat" role="img" aria-label={active === 1 ? t('1 day in the last 18 weeks') : t('{n} days in the last 18 weeks', { n: active })}>
         {cols.map((col, i) => (
           <div key={i} className="pg-heat__col">
             {col.map((d) => (

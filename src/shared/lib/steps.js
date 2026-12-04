@@ -107,7 +107,7 @@ export function workoutSteps(weakest) {
 // How many distinct questions each part has (for progress rings).
 export const PART_TOTALS = {
   '1.1': PART1_1.length,
-  '1.2': PART1_2.length * 3,
+  '1.2': PART1_2.length, // picture sets (each has 3 questions), as on the part page
   2: PART2.length,
   3: PART3.length,
 };

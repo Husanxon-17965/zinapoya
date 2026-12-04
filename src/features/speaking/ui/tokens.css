@@ -145,17 +145,17 @@
 
   --sp-green: #10b981;
   --sp-green-600: #059669;
-  --sp-green-text: #047857;
+  --sp-green-text: #046c4e; /* a bit darker than the guide's #047857: 4.5:1 on green tints */
   --sp-green-pale: #065f46;
   --sp-green-tint: rgba(16, 185, 129, 0.14);
   --sp-green-line: rgba(5, 150, 105, 0.45);
 
-  --sp-coral-text: #c2410c;
-  --sp-amber-text: #b45309;
-  --sp-rose-text: #be185d;
+  --sp-coral-text: #9c3009; /* guide #c2410c / #b45309 / #be185d, darkened a little to pass 4.5:1 on tinted tags */
+  --sp-amber-text: #a14b06;
+  --sp-rose-text: #a91550;
   --sp-peach-text: #9a3412;
 
-  --sp-sec-speaking-text: #c2410c;
+  --sp-sec-speaking-text: #9c3009;
   --sp-sec-writing-text: #5b4bd6;
   --sp-sec-reading-text: #a16207;
   --sp-sec-listening-text: #0369a1;

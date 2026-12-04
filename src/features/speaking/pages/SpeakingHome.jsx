@@ -64,7 +64,7 @@ function hoursLeftToday() {
 }
 
 export default function Home() {
-  const { user, attempts, stats } = useApp();
+  const { user, attempts } = useApp();
   const t = useT();
   const best = useBest(attempts);
 
@@ -82,7 +82,7 @@ export default function Home() {
       </header>
 
       <div className="hub__row">
-        <ContinueCard attempts={attempts} best={best} stats={stats} />
+        <ContinueCard attempts={attempts} best={best} />
         <DailyCard attempts={attempts} />
       </div>
 
@@ -95,7 +95,7 @@ export default function Home() {
         </div>
         <div className="hub__parts">
           {PART_KEYS.map((k) => (
-            <PartCard key={k} k={k} done={stats.parts[k].unique} />
+            <PartCard key={k} k={k} done={doneIn(best, k)} />
           ))}
         </div>
       </section>
@@ -187,18 +187,21 @@ function SearchBox({ best }) {
   );
 }
 
+// Questions practised in a part, counted like the part page: one per Part 1.2 picture set, not per question.
+const doneIn = (best, part) => ALL_QUESTIONS.filter((q) => q.part === part && best[q.id]).length;
+
 /* ---------------- Continue + daily ---------------- */
 
-function ContinueCard({ attempts, best, stats }) {
+function ContinueCard({ attempts, best }) {
   const t = useT();
   const { started, q } = nextStep(attempts, best);
   if (!q) return null;
   const part = q.part;
-  const done = stats.parts[part]?.unique || 0;
+  const done = doneIn(best, part);
   const total = PART_TOTALS[part];
   const topic = topicById(q.topic);
   return (
-    <Link to={practiceLink(q)} className="hub-continue sp-card sp-card--link" style={{ '--pc': `var(--sp-part-${partVar(part)})` }}>
+    <Link to={practiceLink(q)} className="hub-continue sp-card sp-card--link" style={{ '--pc': `var(--sp-part-${partVar(part)})`, '--pct': `var(--sp-part-${partVar(part)}-text)` }}>
       <span className="hub-continue__play" aria-hidden="true">
         <SpIcon name="play" size={22} />
       </span>

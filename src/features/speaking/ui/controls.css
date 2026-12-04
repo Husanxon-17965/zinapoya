@@ -258,3 +258,26 @@
   padding: 30px;
   border-radius: var(--sp-r-panel);
 }
+
+/* ---------- Phones and touch screens: every tap target at least 40–44 px (guide: mobile) ---------- */
+@media (pointer: coarse), (max-width: 760px) {
+  .sp .sp-ibtn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .sp .hub-link,
+  .sp .gm-back,
+  .sp .back,
+  .sp .co-ai__listen,
+  .sp .lb-goal__link,
+  .sp .pg-rec__cmp,
+  .sp .pg-rec__q,
+  .sp .mk-fixed__undo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .sp .spn-sec {
+    min-height: 40px;
+  }
+}

@@ -1203,7 +1203,8 @@ export default {
   "{a} of {b} answers marked so far.": "Пока оценено {a} из {b} ответов.",
   "{n} fillers": "{n} слов-паразитов",
   "{n} grammar fixes": "{n} грамматических исправлений",
-  "{n} more points to reach {level}.": "До {level} осталось {n} баллов.",
+  "{n} more points to reach {level}.": "До уровня {level} не хватает баллов: {n}.",
+  "1 more point to reach {level}.": "До уровня {level} не хватает 1 балла.",
   "{n} words / min": "{n} слов / мин",
   "Compare two pictures": "Сравнение двух картинок",
   // Speaking: AI coach page 15 (December 2026 redesign)
@@ -1644,5 +1645,8 @@ export default {
   "{h} h {m} min": "{h} ч {m} мин",
   "{n} answers, no marks yet": "{n} ответов, ещё без оценок",
   "{n} days in the last 18 weeks": "{n} дн. за последние 18 недель",
-  "{n} points to go": "Осталось {n} баллов",
+  "{n} points to go": "Осталось баллов: {n}",
+  // Speaking: part page (Part D)
+  "{a} of {b} practised": "Пройдено {a} из {b}",
+  "1 day in the last 18 weeks": "1 день за последние 18 недель",
 };

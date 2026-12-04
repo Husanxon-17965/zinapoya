@@ -208,7 +208,7 @@
   min-width: 0;
 }
 .hub-continue__label {
-  color: var(--pc);
+  color: var(--pct, var(--pc));
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }

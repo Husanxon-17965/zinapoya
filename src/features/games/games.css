@@ -947,7 +947,9 @@
   color: var(--sp-text-2);
   font: 600 14px/20px var(--sp-font);
 }
-.gm .filter--on {
+.gm .filter--on,
+:root[data-theme] .gm .filter--on,
+:root[data-theme] .gm .tab--on {
   border-color: var(--sp-green);
   background: var(--sp-green-tint);
   color: var(--sp-text);

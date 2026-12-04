@@ -1,3 +1,5 @@
+// One part's question list (opened from the hub's "Practise by part" cards). Same look as the hub:
+// part colour, examiner tips, filter chips, rows with the best score out of 75 (official table).
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { PARTS } from '../data/parts.js';
@@ -6,107 +8,122 @@ import { PART1_2 } from '../data/part1_2.js';
 import { PART2 } from '../data/part2.js';
 import { PART3 } from '../data/part3.js';
 import { useApp } from '../../../app/state.jsx';
-import { levelFromScore } from '../../../shared/lib/progress.js';
 import { useT } from '../../../i18n/index.js';
+import { useBest } from '../lib/questions.js';
+import SpIcon from '../ui/Icon.jsx';
+import { Button, Chip, PartTag, partVar } from '../ui/controls.jsx';
+import Prisms from '../ui/Prisms.jsx';
+import './partPage.css';
 
 function itemsFor(key) {
-  if (key === '1.1') return PART1_1.map((q) => ({ id: q.id, title: q.text, group: q.topic, match: [q.id] }));
-  if (key === '1.2') return PART1_2.map((s) => ({ id: s.id, title: s.title, sub: `${s.q5} · ${s.q6}`, image: s.image, match: ['q4', 'q5', 'q6'].map((q) => `${s.id}-${q}`) }));
-  if (key === '2') return PART2.map((c) => ({ id: c.id, title: c.title, sub: c.questions[0], image: c.image, emoji: c.emoji, match: [c.id] }));
-  return PART3.map((t) => ({ id: t.id, title: t.statement, sub: `${t.for.length} for · ${t.against.length} against`, match: [t.id] }));
+  if (key === '1.1') return PART1_1.map((q) => ({ id: q.id, title: q.text, group: q.topic }));
+  if (key === '1.2') return PART1_2.map((s) => ({ id: s.id, title: s.title, sub: `${s.q5} · ${s.q6}`, image: s.image }));
+  if (key === '2') return PART2.map((c) => ({ id: c.id, title: c.title, sub: c.questions[0], image: c.image }));
+  return PART3.map((p) => ({ id: p.id, title: p.statement }));
 }
 
 export default function PartPage() {
   const { key } = useParams();
   const { attempts } = useApp();
   const [filter, setFilter] = useState('all');
-  const part = PARTS[key];
   const t = useT();
-
-  const best = useMemo(() => {
-    const m = {};
-    for (const a of attempts) {
-      if (a.part !== key) continue;
-      const cur = m[a.question_id] || { count: 0, best: null };
-      cur.count++;
-      if (typeof a.scores?.overall === 'number') cur.best = Math.max(cur.best ?? 0, a.scores.overall);
-      m[a.question_id] = cur;
-    }
-    return m;
-  }, [attempts, key]);
+  const best = useBest(attempts);
+  const part = PARTS[key];
+  const items = useMemo(() => (part ? itemsFor(key) : []), [key, part]);
 
   if (!part) return <Navigate to="/speaking" replace />;
 
-  const items = itemsFor(key).map((it) => {
-    const hits = it.match.map((id) => best[id]).filter(Boolean);
-    const bestScore = hits.reduce((mx, h) => (h.best !== null && h.best > (mx ?? -1) ? h.best : mx), null);
-    return { ...it, done: hits.length > 0, count: hits.reduce((s, h) => s + h.count, 0), best: bestScore };
-  });
-  const shown = items.filter((it) => filter === 'all' || (filter === 'new' ? !it.done : filter === 'done' ? it.done : it.group === filter));
+  const rows = items.map((it) => ({ ...it, done: Boolean(best[it.id]), best: best[it.id]?.best ?? null }));
+  const done = rows.filter((r) => r.done).length;
+  const shown = rows.filter((r) => filter === 'all' || (filter === 'new' ? !r.done : filter === 'done' ? r.done : r.group === filter));
+  const v = partVar(key);
+  const filters = [
+    ['all', t('All')],
+    ['new', t('Not tried yet')],
+    ['done', t('Practised')],
+    ...(key === '1.1' ? Object.entries(TOPICS).map(([k, topic]) => [k, t(topic.label)]) : []),
+  ];
 
   return (
-    <div className="part-page">
-      <section className="part-hero" style={{ backgroundImage: `linear-gradient(${part.soft}, ${part.soft})` }}>
-        <div>
-          <span className="part-hero__emoji">{part.emoji}</span>
-          <h1 style={{ color: part.ink }}>
-            {t(part.name)}: {t(part.title)}
-          </h1>
-          <p>{t(part.what)}</p>
-          <p className="muted">⏱️ {t(part.timing)}</p>
+    <div className="pp" style={{ '--pc': `var(--sp-part-${v})`, '--pct': `var(--sp-part-${v}-text)` }}>
+      <Prisms set="quiet" />
+      <nav className="pp-crumbs" aria-label={t('Breadcrumb')}>
+        <Link to="/speaking">{t('Practice')}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{t(part.name)}</span>
+      </nav>
+
+      <header className="pp-head">
+        <div className="pp-head__text">
+          <PartTag part={key} />
+          <h1 className="sp-h1">{t(part.title)}</h1>
+          <p className="sp-body-l">{t(part.what)}</p>
+          <div className="pp-meta">
+            <span>
+              <SpIcon name="clock" size={16} /> {t(part.timing)}
+            </span>
+            <span className="pp-meta__progress">
+              <span className="pp-bar" aria-hidden="true">
+                <span style={{ width: `${items.length ? (done / items.length) * 100 : 0}%` }} />
+              </span>
+              {t('{a} of {b} practised', { a: done, b: items.length })}
+            </span>
+          </div>
         </div>
-        <div className="part-hero__tips">
-          <h4>{t('What the examiner wants')}</h4>
+        <aside className="pp-tips sp-card" aria-labelledby="pp-tips">
+          <h2 id="pp-tips" className="sp-h4">
+            {t('What the examiner wants')}
+          </h2>
           <ol>
             {part.tips.map((tip) => (
               <li key={tip}>{t(tip)}</li>
             ))}
           </ol>
-          <Link to={`/practice/${key}/random`} className="btn btn--big" style={{ background: part.color }}>
-            🎲 {key === '1.1' ? t('Random 3 questions') : t('Random task')}
-          </Link>
-        </div>
-      </section>
+          <Button icon="dice" to={`/practice/${key}/random`}>
+            {key === '1.1' ? t('Random 3 questions') : t('Random task')}
+          </Button>
+        </aside>
+      </header>
 
-      <div className="filters">
-        {[['all', 'All'], ['new', 'Not tried yet'], ['done', 'Practised']].map(([v, l]) => (
-          <button key={v} className={`filter ${filter === v ? 'filter--on' : ''}`} onClick={() => setFilter(v)}>
-            {t(l)}
-          </button>
+      <div className="pp-filters" role="group" aria-label={t('Show')}>
+        {filters.map(([id, label]) => (
+          <Chip key={id} selected={filter === id} onClick={() => setFilter(id)}>
+            {label}
+          </Chip>
         ))}
-        {key === '1.1' &&
-          Object.entries(TOPICS).map(([k, topic]) => (
-            <button key={k} className={`filter ${filter === k ? 'filter--on' : ''}`} onClick={() => setFilter(k)}>
-              {topic.emoji} {t(topic.label)}
-            </button>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="pp-empty sp-card">{t('Nothing here yet.')}</p>
+      ) : (
+        <ul className={`pp-list sp-card ${rows[0]?.image ? 'pp-list--pics' : ''}`}>
+          {shown.map((r) => (
+            <li key={r.id}>
+              <Link to={`/practice/${key}/${r.id}`} className="pp-row">
+                {r.image ? (
+                  <img className="pp-row__pic" src={r.image} alt="" loading="lazy" />
+                ) : (
+                  <span className="pp-row__n sp-num" aria-hidden="true">
+                    {rows.indexOf(r) + 1}
+                  </span>
+                )}
+                <span className="pp-row__text">
+                  <strong>{r.title}</strong>
+                  {r.sub && <small>{r.sub}</small>}
+                </span>
+                {r.done ? (
+                  <span className="sp-label-s pp-row__best">{r.best != null ? t('Best {n}', { n: r.best }) : t('Done')}</span>
+                ) : (
+                  <span className="sp-label-s pp-row__new">{t('New')}</span>
+                )}
+                <span className="pp-row__mic" aria-hidden="true">
+                  <SpIcon name="mic" size={18} />
+                </span>
+              </Link>
+            </li>
           ))}
-      </div>
-
-      <div className={`q-list ${key === '1.2' || key === '2' ? 'q-list--cards' : ''}`}>
-        {shown.map((it) => (
-          <Link key={it.id} to={`/practice/${key}/${it.id}`} className={`q-item ${it.done ? 'q-item--done' : ''}`}>
-            {it.image && <img src={it.image} alt="" loading="lazy" />}
-            {!it.image && it.emoji && <span className="q-item__emoji" style={{ background: part.soft }}>{it.emoji}</span>}
-            <div className="q-item__text">
-              <strong>{it.title}</strong>
-              {it.sub && <small>{it.sub}</small>}
-            </div>
-            <div className="q-item__status">
-              {it.done ? (
-                <>
-                  <span className="check" style={{ background: part.color }}>✓</span>
-                  <small>
-                    {it.count}× {it.best !== null && `· ${levelFromScore(it.best)}`}
-                  </small>
-                </>
-              ) : (
-                <span className="arrow">→</span>
-              )}
-            </div>
-          </Link>
-        ))}
-        {shown.length === 0 && <p className="muted">{t('Nothing here yet.')}</p>}
-      </div>
+        </ul>
+      )}
     </div>
   );
 }

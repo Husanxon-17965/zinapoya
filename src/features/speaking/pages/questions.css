@@ -258,7 +258,7 @@
 .sp .aq-picked__go {
   flex: none;
   background: var(--sp-rose);
-  color: #fff;
+  color: #2a0612;
 }
 .sp .aq-picked__go:hover {
   filter: brightness(1.08);

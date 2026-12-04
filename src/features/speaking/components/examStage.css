@@ -121,6 +121,14 @@
   gap: 6px;
   white-space: nowrap;
 }
+.xs-steps > .xs-steps__flow {
+  gap: 10px;
+}
+.xs-steps__flow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .xs-steps .is-now {
   color: var(--sp-text);
   font-weight: 700;

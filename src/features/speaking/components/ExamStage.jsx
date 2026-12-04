@@ -257,11 +257,13 @@ function Part11(c) {
       <section className={`xs-panel sp-card ${speaking ? 'is-rec' : 'is-prep'}`}>
         <p className="xs-steps">
           <span className="xs-qpill">{t('Question {n} of {total}', { n: pos + 1, total: samePart.length })}</span>
-          <span className={phase === 'prep' ? 'is-now' : ''}>
-            {t('Think {n}s', { n: step.prep })} {thinkDone && <SpIcon name="check" size={16} className="xs-tick" />}
+          <span className="xs-steps__flow">
+            <span className={phase === 'prep' ? 'is-now' : ''}>
+              {t('Think {n}s', { n: step.prep })} {thinkDone && <SpIcon name="check" size={16} className="xs-tick" />}
+            </span>
+            <span aria-hidden="true">→</span>
+            <span className={speaking ? 'is-now' : ''}>{t('Speak {n}s', { n: step.speak })}</span>
           </span>
-          <span aria-hidden="true">→</span>
-          <span className={speaking ? 'is-now' : ''}>{t('Speak {n}s', { n: step.speak })}</span>
         </p>
         <div className="xs-q">
           <Replay {...c} />

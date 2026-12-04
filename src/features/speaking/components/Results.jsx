@@ -221,7 +221,7 @@ export default function Results({ results, steps, mode, onAgain }) {
                     {Math.abs(delta)} {mock ? t('points compared with your average.') : t('points compared with your earlier {part} answers.', { part: partLabel })}{' '}
                   </span>
                 )}
-                {next && t('{n} more points to reach {level}.', { n: next.points, level: next.level })}
+                {next && (next.points === 1 ? t('1 more point to reach {level}.', { level: next.level }) : t('{n} more points to reach {level}.', { n: next.points, level: next.level }))}
                 {scored < rows.length && <span className="rs-muted"> {t('{a} of {b} answers marked so far.', { a: scored, b: rows.length })}</span>}
               </p>
               <LevelScale score={score} />

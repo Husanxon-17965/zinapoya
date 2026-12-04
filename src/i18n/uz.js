@@ -1204,6 +1204,7 @@ export default {
   "{n} fillers": "{n} ta to‘ldiruvchi so‘z",
   "{n} grammar fixes": "{n} ta grammatik tuzatish",
   "{n} more points to reach {level}.": "{level} uchun yana {n} ball kerak.",
+  "1 more point to reach {level}.": "{level} uchun yana 1 ball kerak.",
   "{n} words / min": "daqiqada {n} so‘z",
   "Compare two pictures": "Ikki rasmni solishtirish",
   // Speaking: AI coach page 15 (December 2026 redesign)
@@ -1645,4 +1646,7 @@ export default {
   "{n} answers, no marks yet": "{n} ta javob, hali baholanmagan",
   "{n} days in the last 18 weeks": "So‘nggi 18 haftada {n} kun",
   "{n} points to go": "Yana {n} ball kerak",
+  // Speaking: part page (Part D)
+  "{a} of {b} practised": "{b} tadan {a} tasi mashq qilingan",
+  "1 day in the last 18 weeks": "So‘nggi 18 haftada 1 kun",
 };
