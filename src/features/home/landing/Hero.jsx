@@ -6,7 +6,8 @@ import TypeTitle from './TypeTitle.jsx';
 import { AREAS, areaPath } from '../../../shared/data/areas.js';
 import { useApp } from '../../../app/state.jsx';
 import { useFitText } from '../lib/useFitText.js';
-import { useLang, useT } from '../../../i18n/index.js';
+import { langAsked, useLang, useT } from '../../../i18n/index.js';
+import { LANG_PICKED } from '../../../shared/components/LangPicker.jsx';
 import { useReturning } from '../../../shared/lib/returning.js';
 
 const STEPS = 6;
@@ -74,11 +75,20 @@ export default function Hero() {
         });
       });
     const handle = setTimeout(() => start().catch(() => setHoldOver(true)), 0);
-    const limit = setTimeout(() => setHoldOver(true), HOLD_MAX_MS);
+    // The waiting limit counts from the moment the title may type. A first visitor is still choosing
+    // the site language (a few seconds): the staircase gets ready meanwhile, and the limit starts only
+    // after the choice, so title and staircase always start together, with no waiting and no late jump-in.
+    let limit;
+    const countFromNow = () => {
+      limit = setTimeout(() => setHoldOver(true), HOLD_MAX_MS);
+    };
+    if (langAsked()) countFromNow();
+    else window.addEventListener(LANG_PICKED, countFromNow, { once: true });
     return () => {
       alive = false;
       clearTimeout(handle);
       clearTimeout(limit);
+      window.removeEventListener(LANG_PICKED, countFromNow);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
@@ -100,12 +110,20 @@ export default function Hero() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Areas cycle by themselves until someone picks one.
+  // Areas cycle by themselves until someone picks one (not behind the language popup: the visitor
+  // starts at the first area, together with the title and the staircase).
+  const [shown, setShown] = useState(langAsked);
   useEffect(() => {
-    if (!auto || paused || prefersReducedMotion()) return undefined;
+    if (shown) return undefined;
+    const on = () => setShown(true);
+    window.addEventListener(LANG_PICKED, on);
+    return () => window.removeEventListener(LANG_PICKED, on);
+  }, [shown]);
+  useEffect(() => {
+    if (!shown || !auto || paused || prefersReducedMotion()) return undefined;
     const id = setInterval(() => go((i) => (i + 1) % AREAS.length), AUTO_SWITCH_MS);
     return () => clearInterval(id);
-  }, [auto, paused]);
+  }, [shown, auto, paused]);
 
   // Recolour the staircase for the current area.
   useEffect(() => {

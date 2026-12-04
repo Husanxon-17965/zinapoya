@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AppProvider } from './state.jsx';
 import App from './App.jsx';
+import '../styles/fonts.css';
 import '../styles/base.css';
 import '../styles/games.css';
 import '../styles/theme.css';

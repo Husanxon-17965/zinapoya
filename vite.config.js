@@ -23,7 +23,8 @@ function precacheList() {
         }
       };
       walk(outDir);
-      const list = files.filter((f) => !/^\/(sw\.js|precache\.json|_redirects)$/.test(f) && !f.endsWith('.map'));
+      // .woff fonts are only a fallback for very old browsers (all phones use .woff2): not downloaded ahead.
+      const list = files.filter((f) => !/^\/(sw\.js|precache\.json|_redirects)$/.test(f) && !f.endsWith('.map') && !f.endsWith('.woff'));
       const version = Date.now().toString(36);
       writeFileSync(join(outDir, 'precache.json'), JSON.stringify({ version, files: list }));
     },

@@ -4,7 +4,19 @@ import { api, isLocalMode } from './api.js';
 
 
 export function registerServiceWorker() {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (!import.meta.env.PROD) return;
+  // A file of this version could not be loaded (it was replaced by a newer version and is not
+  // saved on this phone): load the page once more instead of showing a broken screen.
+  window.addEventListener('vite:preloadError', (e) => {
+    e.preventDefault();
+    reloadOnce();
+  });
+  if (!('serviceWorker' in navigator)) return;
+  // The service worker opens the saved copy of the site at once and downloads a newer version in the
+  // background; it says so here. Then the next page change loads the new version (see App).
+  navigator.serviceWorker.addEventListener('message', (e) => e.data === 'update-ready' && checkForUpdate());
+  navigator.serviceWorker.startMessages?.();
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && checkForUpdate());
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('/sw.js')
@@ -12,7 +24,40 @@ export function registerServiceWorker() {
       .then(() => navigator.serviceWorker.ready)
       .then((reg) => reg.active?.postMessage('precache'))
       .catch((e) => console.warn('Service worker failed', e));
+    setTimeout(checkForUpdate, 8000);
   });
+}
+
+function reloadOnce() {
+  try {
+    const last = Number(sessionStorage.getItem('zp_reloaded') || 0);
+    if (Date.now() - last < 15000) return; // just did: do not loop
+    sessionStorage.setItem('zp_reloaded', String(Date.now()));
+  } catch {
+    /* storage blocked */
+  }
+  window.location.reload();
+}
+
+// Is the saved page shell already a newer version than the one running now?
+let updateReady = false;
+async function checkForUpdate() {
+  if (updateReady || !('caches' in window)) return;
+  try {
+    const mine = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+    const saved = await caches.match('/');
+    if (!mine || !saved) return;
+    const html = await saved.text();
+    if (html.includes('/assets/') && !html.includes(mine)) updateReady = true;
+  } catch {
+    /* no cache access: stay on this version */
+  }
+}
+
+// Called on every page change: switch to the new version now (a page change redraws the screen
+// anyway, so nobody loses anything they were doing).
+export function applyUpdateIfReady() {
+  if (updateReady) reloadOnce();
 }
 
 /* ---------- Install ---------- */

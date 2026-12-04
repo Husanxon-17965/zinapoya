@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from './state.jsx';
 import Layout from '../shared/components/Layout.jsx';
@@ -10,6 +10,7 @@ import Gate from '../shared/components/Gate.jsx';
 import LangPicker from '../shared/components/LangPicker.jsx';
 import { AREAS, areaPath, isArea } from '../shared/data/areas.js';
 import { safePath, takeNextPath } from '../shared/lib/area.js';
+import { applyUpdateIfReady } from '../shared/lib/pwa.js';
 
 // The first screens (main page, login, Home) load at once. Every other page is downloaded only
 // when it is opened, so the site starts fast on slow phones. The service worker still saves
@@ -67,6 +68,11 @@ export function PageLoading() {
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
+  // A newer version of the site was downloaded in the background: use it from this page change on.
+  const firstPath = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== firstPath.current) applyUpdateIfReady();
+  }, [pathname]);
   useEffect(() => {
     // Links like /progress#leaderboard open at that section (after the page has drawn).
     const target = hash && document.getElementById(hash.slice(1));

@@ -1,10 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api } from '../shared/lib/api.js';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { api, savedUser } from '../shared/lib/api.js';
 import { computeStats, computeXp } from '../shared/lib/progress.js';
 import { dataUrlToBlob } from '../shared/lib/image.js';
 import { flushQueue } from '../features/speaking/lib/offline.js';
 import { takePendingArea } from '../shared/lib/area.js';
 import { markReturning } from '../shared/lib/returning.js';
+import { cacheClear, cacheGet, cacheSet } from '../shared/lib/localCache.js';
 import { DEFAULT_AREA, isArea } from '../shared/data/areas.js';
 
 export const PENDING_AVATAR = 'su_pending_avatar';
@@ -12,52 +13,92 @@ export const PENDING_AVATAR = 'su_pending_avatar';
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [user, setUser] = useState(null);
+  // Start with the login saved on this device, so pages open at once (see savedUser).
+  const [initialUser] = useState(savedUser);
+  const [user, setUser] = useState(initialUser);
   const [profile, setProfile] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [authReady, setAuthReady] = useState(!!initialUser);
   const [attempts, setAttempts] = useState([]);
   const [attemptsReady, setAttemptsReady] = useState(false);
   const [gameScores, setGameScores] = useState([]);
   const [recovering, setRecovering] = useState(false);
   const [loadError, setLoadError] = useState('');
 
+  // The same account again (login check done, token refreshed…): keep the same object, so pages
+  // do not load the student's data a second time.
+  const keepUser = useCallback((u) => setUser((prev) => (prev && u && JSON.stringify(prev) === JSON.stringify(u) ? prev : u)), []);
+
   useEffect(() => {
     api.getUser().then((u) => {
-      setUser(u);
+      keepUser(u);
       if (u) markReturning();
       setAuthReady(true);
     });
     return api.onAuthChange((u, event) => {
-      setUser(u);
+      keepUser(u);
       if (u) markReturning();
       if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+      if (event === 'SIGNED_OUT') cacheClear();
     });
-  }, []);
+  }, [keepUser]);
 
+  // Answers and game scores. The copy saved on this device shows at once; the newest data from the
+  // server replaces it as soon as it arrives (and is saved for next time).
+  const userId = user?.id;
+  const fresh = useRef(false);
   const refreshAttempts = useCallback(async () => {
-    if (!user) return;
+    if (!userId) return;
     // Load answers and game scores together so pages never flash empty numbers.
     const [a, g] = await Promise.allSettled([api.listAttempts(), api.listGameScores()]);
-    if (a.status === 'fulfilled') setAttempts(a.value);
-    else setLoadError('We could not load your progress. Check your internet connection and refresh the page.');
+    if (a.status === 'fulfilled') {
+      fresh.current = true;
+      setAttempts(a.value);
+      setLoadError('');
+    } else if (!fromCache.current) setLoadError('We could not load your progress. Check your internet connection and refresh the page.');
     if (g.status === 'fulfilled') setGameScores(g.value);
     setAttemptsReady(true);
-  }, [user]);
+  }, [userId]);
+  const fromCache = useRef(false);
 
   useEffect(() => {
     setAttempts([]);
     setGameScores([]);
     setLoadError('');
+    fresh.current = false;
+    fromCache.current = false;
     // Guests have nothing to load: their pages show at once.
-    setAttemptsReady(!user);
-    if (user) refreshAttempts();
-  }, [user, refreshAttempts]);
+    setAttemptsReady(!userId);
+    if (!userId) return undefined;
+    let alive = true;
+    cacheGet(`data:${userId}`).then((saved) => {
+      if (!alive || fresh.current || !saved) return;
+      fromCache.current = true;
+      setAttempts(saved.attempts || []);
+      setGameScores(saved.gameScores || []);
+      setAttemptsReady(true);
+    });
+    refreshAttempts();
+    return () => {
+      alive = false;
+    };
+  }, [userId, refreshAttempts]);
+
+  // Keep the saved copy up to date (new answers, scores) once the server data has arrived.
+  useEffect(() => {
+    if (userId && fresh.current) cacheSet(`data:${userId}`, { attempts, gameScores });
+  }, [userId, attempts, gameScores]);
 
   // Profile (name, photo, role). A photo picked at signup waits in this browser until the first login.
+  const [profileFresh, setProfileFresh] = useState(false);
   useEffect(() => {
     setProfile(null);
-    if (!user) return;
+    setProfileFresh(false);
+    if (!user) return undefined;
     let alive = true;
+    let got = false;
+    cacheGet(`profile:${user.id}`).then((saved) => {
+      if (alive && !got && saved) setProfile(saved);
+    });
     (async () => {
       let p = await api.getProfile(user).catch(() => null);
       const pending = localStorage.getItem(PENDING_AVATAR);
@@ -69,12 +110,22 @@ export function AppProvider({ children }) {
           console.warn('Could not upload the signup photo', e);
         }
       }
-      if (alive) setProfile(p || { id: user.id, name: user.name, avatar_url: null, role: 'student' });
+      got = true;
+      if (!alive) return;
+      setProfile(p || { id: user.id, name: user.name, avatar_url: null, role: 'student' });
+      setProfileFresh(true);
     })();
     return () => {
       alive = false;
     };
-  }, [user]);
+    // Only when the account changes (not when its areas are saved).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  // Every change of the profile (new photo, name, "About you" answers) is saved for next time.
+  useEffect(() => {
+    if (profileFresh && profile?.id && profile.id === userId) cacheSet(`profile:${userId}`, profile);
+  }, [profile, profileFresh, userId]);
 
   // The areas this student joined. Accounts from before areas existed are in CEFR Multilevel.
   const savedAreas = (user?.areas || []).filter(isArea);
@@ -96,7 +147,6 @@ export function AppProvider({ children }) {
   );
 
   // An area picked before logging in (area page, sign-up, Google) is joined now.
-  const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
     const pending = takePendingArea();
@@ -111,7 +161,7 @@ export function AppProvider({ children }) {
 
   // New students answer a few quick "About you" questions once (the teacher never does).
   // Only when the database has those fields (migration 09), so nothing breaks before it runs.
-  const needsAbout = !!profile && profile.role !== 'teacher' && 'onboarded_at' in profile && !profile.onboarded_at;
+  const needsAbout = profileFresh && !!profile && profile.role !== 'teacher' && 'onboarded_at' in profile && !profile.onboarded_at;
   const saveAbout = useCallback(async (answers) => {
     const p = await api.updateProfile({ ...answers, onboarded_at: new Date().toISOString() });
     setProfile(p);

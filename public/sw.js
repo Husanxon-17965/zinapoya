@@ -50,23 +50,43 @@ self.addEventListener('message', (event) => {
   if (event.data === 'precache') event.waitUntil(precache());
 });
 
+// Download the newest page shell and save it. If it differs from the saved one, a new version of
+// the site is out: start downloading its files and tell the open tabs.
+async function refreshShell(req) {
+  const res = await fetch(req, { cache: 'no-cache' });
+  if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+  const cache = await caches.open(CACHE);
+  const old = await cache.match('/');
+  const [oldText, newText] = await Promise.all([old ? old.text() : null, res.clone().text()]);
+  await cache.put('/', res.clone());
+  if (oldText !== null && oldText !== newText) {
+    const wins = await self.clients.matchAll({ type: 'window' });
+    wins.forEach((w) => w.postMessage('update-ready'));
+    precache().catch(() => null);
+  }
+  return res;
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // Supabase, fonts, AI: always live
 
-  // Pages: try the network first so students always get the newest version
-  // (but don't wait more than 1.5 s on a weak connection: open the saved copy at once instead).
+  // Pages: open the saved copy AT ONCE (no waiting for the internet, which on a weak connection
+  // took seconds every new day), and fetch the newest version quietly in the background.
+  // When that is a new version, the open page is told; it switches on the next page change.
   if (req.mode === 'navigate') {
+    const fresh = refreshShell(req);
     event.respondWith(
-      Promise.race([fetch(req), new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 1500))])
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/', copy));
-          return res;
-        })
-        .catch(async () => (await caches.match('/')) || fetch(req)),
+      caches.match('/').then((saved) => {
+        if (saved) {
+          event.waitUntil(fresh.catch(() => null));
+          return saved;
+        }
+        // First visit ever (nothing saved yet): straight from the internet.
+        return fresh.catch(() => fetch(req));
+      }),
     );
     return;
   }

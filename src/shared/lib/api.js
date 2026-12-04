@@ -780,3 +780,18 @@ const noBank = async () => {
 local.writingBank = { page: noBank, counts: noBank, ids: noBank, task: noBank };
 
 export const api = isLocalMode ? local : remote;
+
+// The login saved on this device, read at once (no network, no waiting for the Supabase library).
+// Pages can open straight away; the real check (which may refresh an expired login) runs in the
+// background and logs the student out only if the saved login is no longer valid.
+export function savedUser() {
+  if (isLocalMode) return null;
+  try {
+    const ref = new globalThis.URL(URL).hostname.split('.')[0];
+    const raw = localStorage.getItem(`sb-${ref}-auth-token`);
+    const session = raw && JSON.parse(raw);
+    return session?.refresh_token && session.user?.id ? toUser(session.user) : null;
+  } catch {
+    return null;
+  }
+}

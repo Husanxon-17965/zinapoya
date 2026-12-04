@@ -1441,6 +1441,22 @@ a.mycard:hover {
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
+.langpick__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 8px;
+  border-radius: 12px;
+  color: #cfe0ff;
+  background: rgba(47, 107, 255, 0.18);
+  border: 1px solid rgba(120, 160, 255, 0.28);
+}
+.langpick-overlay.is-closing {
+  opacity: 0;
+  transition: opacity 0.26s ease;
+  pointer-events: none;
+}
 .langpick__title span + span {
   font-size: 1rem;
   font-weight: 600;
