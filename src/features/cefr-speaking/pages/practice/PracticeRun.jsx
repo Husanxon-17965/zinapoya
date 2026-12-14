@@ -9,7 +9,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useT } from '../../../../i18n/index.js';
 import { useApp } from '../../../../app/state.jsx';
 import { beep, primeSpeech, speak, stopSpeaking, unlockAudio } from '../../../../shared/lib/speech.js';
-import { pick, shuffle, stepsForQuestion, stepsP11 } from '../../../../shared/lib/steps.js';
+import { pick, randomSteps, shuffle, stepsForQuestion, stepsP11 } from '../../../../shared/lib/steps.js';
 import { PART1_1 } from '../../../speaking/data/part1_1.js';
 import { ALL_QUESTIONS } from '../../../speaking/data/topics.js';
 import { EXAMINER_WANTS } from '../../data/stepContent.js';
@@ -389,7 +389,7 @@ export default function PracticeRun() {
   const navigate = useNavigate();
   const [round, setRound] = useState(0);
   const steps = useMemo(
-    () => (id === 'random' ? stepsP11(shuffle(PART1_1).slice(0, 3)) : stepsForQuestion(part, id)),
+    () => (id === 'random' ? randomSteps(part) : stepsForQuestion(part, id)),
     // a new round = new random questions
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [part, id, round],

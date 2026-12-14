@@ -31,7 +31,7 @@ export default function CefrHub() {
   const sections = [
     {
       id: 'speaking',
-      to: '/speaking',
+      to: '/cefr/speaking',
       emoji: '🎤',
       name: 'Speaking',
       color: '#0d9488',

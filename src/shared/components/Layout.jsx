@@ -19,11 +19,13 @@ import { useReturning } from '../lib/returning.js';
 // [path, icon (shared/components/Icon.jsx), label]
 const CEFR_MENUS = {
   hub: [['/cefr', 'home', 'CEFR home']],
+  // Speaking lives in its own section now (/cefr/speaking, with its own menu); these few old pages
+  // that stay (the extra games, Mistakes) point back into it.
   speaking: [
-    ['/speaking', 'mic', 'Practice'],
-    ['/games', 'game', 'Games'],
-    ['/vocab', 'book', 'Words'],
-    ['/progress', 'chart', 'Progress'],
+    ['/cefr/speaking', 'mic', 'Speaking'],
+    ['/cefr/speaking/games', 'game', 'Games'],
+    ['/cefr/speaking/words', 'book', 'Words'],
+    ['/cefr/speaking/results', 'chart', 'Progress'],
   ],
   writing: [
     ['/writing', 'pen', 'Write'],
