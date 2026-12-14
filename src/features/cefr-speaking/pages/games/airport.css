@@ -1,0 +1,237 @@
+/* Airport */
+.zs-ap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zs-ap__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.zs-ap__where {
+  font: 800 16px var(--font-title);
+}
+.zs-ap__clock {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #0b1424;
+  color: #eaf6f4;
+  font: 600 13px var(--font-body);
+}
+.zs-ap__clock b {
+  font: 800 18px var(--font-title);
+  font-variant-numeric: tabular-nums;
+  color: #5eead4;
+}
+.zs-ap__clock.is-warn b {
+  color: #ffc928;
+}
+.zs-ap__clock.is-low b {
+  color: #ff5a4a;
+}
+.zs-ap__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.zs-ap__left {
+  flex: 3 1 440px;
+  min-width: 0;
+}
+.zs-ap__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+.zs-ap__walker {
+  transform: translateX(var(--wx));
+  transition: transform 0.8s ease-in-out;
+}
+.zs-ap__blink {
+  animation: zs-ap-blink 0.8s steps(2) infinite;
+}
+@keyframes zs-ap-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.zs-ap__plane {
+  transform-box: fill-box;
+}
+.zs-ap__plane.is-up {
+  animation: zs-ap-takeoff 2.2s ease-in 0.4s forwards;
+}
+.zs-ap__plane.is-away {
+  animation: zs-ap-away 2.2s ease-in 0.4s forwards;
+}
+@keyframes zs-ap-takeoff {
+  to {
+    transform: translate(140px, -90px) rotate(-14deg);
+  }
+}
+@keyframes zs-ap-away {
+  to {
+    transform: translateX(200px);
+  }
+}
+.zs-ap__panel {
+  flex: 2 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.zs-ap__bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border-left: 5px solid var(--staff);
+  background: var(--panel2);
+}
+.zs-ap__bubble span {
+  font: 700 11px var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.zs-ap__bubble em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-text);
+}
+.zs-ap__bubble em.is-again {
+  color: var(--coral);
+}
+.zs-ap__bubble p {
+  margin: 0;
+  font: 800 18px / 1.35 var(--font-title);
+}
+.zs-ap__tries {
+  margin: 0;
+  font: 700 13px var(--font-body);
+  color: var(--amber);
+}
+
+/* Intro and end */
+.zs-ap__intro,
+.zs-ap__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+.zs-ap__introart {
+  flex: 1 1 340px;
+}
+.zs-ap__introtext {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-ap__introtext h1,
+.zs-ap__end h1 {
+  margin: 0;
+  font: 800 32px / 1.1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-ap__introtext > p {
+  margin: 0;
+  line-height: 1.55;
+}
+.zs-ap__rules {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+.zs-ap__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zs-ap__typeswitch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-ap__end {
+  flex-direction: column;
+  overflow: hidden;
+}
+.zs-ap__end > p {
+  margin: 0;
+}
+.zs-ap__stars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 30px;
+  color: #ffc928;
+}
+.zs-ap__stars .is-off {
+  color: var(--track);
+}
+.zs-ap__stars .zs-soft {
+  margin-left: 10px;
+  font-size: 15px;
+}
+.zs-ap__recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zs-ap__recap li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-ap__recap li > span {
+  font: 800 16px var(--font-title);
+  color: var(--accent-text);
+}
+.zs-ap__recap .is-help > span {
+  color: var(--amber);
+}
+.zs-ap__recap li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-ap__walker {
+    transition: none !important;
+  }
+  .zs-ap__blink,
+  .zs-ap__plane {
+    animation: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .zs-ap__clock {
+    margin-left: 0;
+  }
+  .zs-ap__introtext h1,
+  .zs-ap__end h1 {
+    font-size: 26px;
+  }
+}

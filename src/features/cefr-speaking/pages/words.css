@@ -1,0 +1,273 @@
+/* S14 Words (shelves) and S14b One shelf. The word card itself: ui/word.css. */
+
+.zs-words {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.zs-words header .zs-title {
+  margin: 0;
+}
+.zs-words__line {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.zs-words__foot {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* Today's 5 words */
+.zs-today-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.zs-today-words:hover {
+  background: var(--panel2);
+}
+.zs-today-words.is-done {
+  border-color: var(--line);
+}
+.zs-today-words__n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  background: var(--accent);
+  color: var(--btn-ink);
+  font: 800 22px var(--font-title);
+}
+.zs-today-words__text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.zs-today-words__label {
+  display: block;
+  font: 700 12px var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.zs-today-words__title {
+  display: block;
+  margin-top: 2px;
+  font: 800 22px var(--font-title);
+}
+.zs-today-words__list {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-dots {
+  display: flex;
+  gap: 5px;
+}
+.zs-dots span {
+  width: 28px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.zs-dots .is-on {
+  background: var(--accent);
+}
+.zs-today-words__go {
+  pointer-events: none; /* the whole card is the link */
+}
+
+/* Shelf grid */
+.zs-shelves {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.zs-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 150px;
+  padding: 18px;
+  border-radius: 22px;
+  color: var(--text);
+  text-decoration: none;
+}
+.zs-shelf:hover {
+  background: var(--panel2);
+}
+.zs-shelf__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.zs-shelf__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-right: auto;
+  border-radius: 13px;
+  background: var(--shelf);
+  color: #10201f;
+}
+.zs-shelf__tag,
+.zs-shelf__due {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font: 700 11px var(--font-body);
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.zs-shelf__due {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-shelf__name {
+  display: block;
+  font: 800 18px var(--font-title);
+}
+.zs-shelf__line {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.zs-shelf__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+.zs-shelf__track {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.zs-shelf__track span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--shelf);
+}
+.zs-shelf__count {
+  font: 700 12px var(--font-body);
+  color: var(--soft);
+}
+
+/* S14b One shelf */
+.zs-shelfpage {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zs-shelfhead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.zs-shelfhead__back {
+  width: 42px;
+  height: 42px;
+}
+.zs-shelfhead__text {
+  flex: 1;
+  min-width: 0;
+}
+.zs-shelfhead__text h1 {
+  margin: 0;
+  font: 800 22px var(--font-title);
+}
+.zs-shelfhead__text p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.zs-shelfhead__count {
+  font: 700 14px var(--font-body);
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+/* End of a round, empty shelves */
+.zs-wsum {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 24px;
+}
+.zs-wsum h2 {
+  margin: 0;
+  font: 800 22px var(--font-title);
+}
+.zs-wsum p {
+  margin: 0;
+}
+.zs-wsum__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zs-wsum__list li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.zs-wsum__list .is-ok span:first-child {
+  color: var(--accent-text);
+}
+.zs-wsum__list .is-again span:first-child {
+  color: var(--amber);
+}
+.zs-wsum__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .zs-today-words {
+    padding: 18px;
+    gap: 14px;
+  }
+  .zs-today-words__go {
+    width: 100%;
+  }
+  .zs-shelves {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .zs-shelf {
+    min-height: 0;
+    padding: 14px;
+  }
+  .zs-shelf__line {
+    display: none;
+  }
+  .zs-wsum__btns .zs-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,302 @@
+/* =====================================================================
+   CEFR Speaking — "the stair" look (ZINAPOYA_SPEAKING_SPEC.md, section 1)
+   ---------------------------------------------------------------------
+   Every page of /cefr/speaking sits inside one `.zs` box (SpeakingShell).
+   The spec's colour names (--bg, --panel, --text…) are set ON that box, so
+   they win inside it and never change the rest of the site, which uses some
+   of the same names for its own colours.
+   Dark is the default; `<html data-theme="light">` (shared/lib/theme.js)
+   swaps the colours. The layout is the same in both.
+   ===================================================================== */
+
+.zs {
+  /* ---- 1.1 Colours: dark ---- */
+  --bg: #061a1b;
+  --bg2: #082224;
+  --panel: #0c2c2e;
+  --panel2: #103537;
+  --line: #1a4244;
+  --text: #eaf6f4;
+  --soft: #c4dad7;
+  --muted: #93b3b0;
+  --accent: #2dd4bf;
+  --accent-text: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --accent-line: rgba(45, 212, 191, 0.35);
+  --btn: #2dd4bf;
+  --btn-ink: #03231f;
+  --coral: #ff9f90;
+  --coral-soft: rgba(255, 138, 120, 0.15);
+  --coral-line: rgba(255, 138, 120, 0.35);
+  --amber: #ffc928;
+  --amber-soft: rgba(255, 201, 40, 0.13);
+  --violet: #b9b0ff;
+  --violet-soft: rgba(139, 124, 246, 0.16);
+  --blue: #7cc3ea;
+  --blue-btn: #2f6bdf;
+  --red: #ff8a80;
+  --track: #1a4244;
+  --hero-bg: #0a2527;
+  --card-shadow: none; /* cards get a shadow in light mode only (1.3) */
+
+  /* Level colours (staircase, chips) — the same in both modes. */
+  --lv-a1: #f2544a;
+  --lv-a2: #ff8a2e;
+  --lv-b1: #ffc928;
+  --lv-b2: #18b888;
+  --lv-c1: #3b8cf0;
+  --lv-c2: #7b6be6;
+
+  /* Section colours (top bar dots). */
+  --sec-speaking: #ff8a78;
+  --sec-writing: #8b7cf6;
+  --sec-reading: #d4a843;
+  --sec-listening: #4aa3d8;
+
+  /* Exam part colours: Part 1 coral · Part 2 amber · Part 3 teal. */
+  --part-1: var(--coral);
+  --part-2: var(--amber);
+  --part-3: var(--accent-text);
+
+  /* ---- 1.2 Type ---- */
+  --font-title: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---- 1.3 Shape and spacing ---- */
+  --r-card: 22px;
+  --r-btn: 16px;
+  --r-chip: 8px;
+  --pad-page: 36px;
+  --gap: 16px;
+
+  /* Sizes of the frame (layout/shell.css). */
+  --topbar-h: 64px;
+  --side-w: clamp(212px, 20%, 260px); /* ≈20% of a laptop screen; the main area takes the rest */
+  --side-w-icons: 76px;
+  --tabbar-h: 64px;
+
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---- 1.1 Colours: light ---- */
+:root[data-theme='light'] .zs {
+  --bg: #f3f8f7;
+  --bg2: #eaf3f1;
+  --panel: #ffffff;
+  --panel2: #f1f7f6;
+  --line: #d6e5e2;
+  --text: #0b1f1e;
+  --soft: #23403e;
+  --muted: #4f6664;
+  --accent: #14b8a6;
+  --accent-text: #0f766e;
+  --accent-soft: rgba(20, 184, 166, 0.1);
+  --accent-line: rgba(15, 118, 110, 0.35);
+  --coral: #c2412d;
+  --coral-soft: rgba(217, 80, 60, 0.1);
+  --coral-line: rgba(194, 65, 45, 0.25);
+  --amber: #9a6200;
+  --amber-soft: rgba(255, 201, 40, 0.2);
+  --violet: #5b4bd6;
+  --violet-soft: rgba(139, 124, 246, 0.12);
+  --blue: #1f6fa8;
+  --red: #c0392b;
+  --track: #dce8e6;
+  --hero-bg: #e6f2f0;
+  --sec-speaking: #e2553f;
+  --card-shadow: 0 10px 30px rgba(11, 31, 30, 0.08);
+  color-scheme: light;
+}
+
+@media (max-width: 767px) {
+  .zs {
+    --pad-page: 16px;
+    --gap: 12px;
+  }
+}
+
+/* ---- Base: undo the older site-wide element styles inside the section ---- */
+.zs *,
+.zs *::before,
+.zs *::after {
+  box-sizing: border-box;
+}
+.zs h1,
+.zs h2,
+.zs h3,
+.zs h4 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+}
+.zs p {
+  margin: 0;
+}
+.zs a {
+  color: inherit;
+}
+.zs button {
+  font: inherit;
+  color: inherit;
+}
+.zs img {
+  max-width: 100%;
+}
+
+/* ---- Text styles (1.2) ---- */
+.zs-title {
+  font: 800 clamp(28px, 3vw, 38px) / 1.1 var(--font-title);
+  letter-spacing: -0.03em;
+}
+.zs-card-title {
+  font: 800 20px / 1.2 var(--font-title);
+}
+.zs-label {
+  font: 700 12px / 1.3 var(--font-body);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.zs-muted {
+  color: var(--muted);
+}
+.zs-soft {
+  color: var(--soft);
+}
+
+/* ---- Cards ---- */
+.zs-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--card-shadow);
+}
+
+/* ---- Buttons (UI kit). One primary button per view. ---- */
+.zs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: var(--r-btn);
+  border: 1px solid transparent;
+  background: transparent;
+  font: 600 15px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zs-btn--primary {
+  background: var(--btn);
+  color: var(--btn-ink);
+  font: 800 16px var(--font-title);
+}
+.zs-btn--primary:hover {
+  filter: brightness(1.06);
+}
+.zs-btn--secondary {
+  border-color: var(--line);
+  color: var(--text);
+}
+.zs-btn--secondary:hover {
+  background: var(--panel2);
+}
+.zs-btn--ghost {
+  color: var(--soft);
+}
+.zs-btn--coach {
+  background: var(--blue-btn);
+  color: #fff;
+}
+.zs-btn:disabled,
+.zs-btn[aria-disabled='true'] {
+  background: var(--panel2);
+  color: var(--muted);
+  border-color: transparent;
+  cursor: not-allowed;
+  filter: none;
+}
+.zs-btn--block {
+  width: 100%;
+}
+
+/* Small square icon button (top bar). */
+.zs-ibtn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--soft);
+  cursor: pointer;
+  text-decoration: none;
+}
+.zs-ibtn:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+
+/* ---- Level chip ---- */
+.zs-level {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-chip);
+  font: 800 12px var(--font-title);
+  color: #10201f; /* dark ink on coloured chips: readable in both modes (spec 10) */
+  background: var(--lv, var(--lv-b1));
+}
+
+/* ---- 10. Focus ring: 2px accent outline ---- */
+.zs :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Screen-reader-only text. */
+/* "Sample" notices: content that is an example until the real thing is connected */
+.zs-sample {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.zs-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- 9. Motion: short, CSS only, off when the user asks for less motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .zs *,
+  .zs *::before,
+  .zs *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-motion='off'] .zs *,
+:root[data-motion='off'] .zs *::before,
+:root[data-motion='off'] .zs *::after {
+  animation: none !important;
+  transition: none !important;
+}

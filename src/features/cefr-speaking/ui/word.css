@@ -1,0 +1,139 @@
+/* The word card (spec S14b) and its 5-segment bar and two buttons: used by "Learn words" steps,
+   the word shelves (S14b) and the quick fixes. Moved here from pages/step/step.css. */
+
+.zs-wsegs {
+  display: grid;
+  gap: 6px;
+}
+.zs-wsegs span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+}
+.zs-wsegs .is-done {
+  background: var(--accent);
+}
+.zs-wsegs .is-now {
+  background: var(--accent-text);
+}
+.zs-word {
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zs-word__top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.zs-kind {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font: 700 12px var(--font-body);
+}
+.zs-kind.is-violet {
+  background: var(--violet-soft);
+  color: var(--violet);
+}
+.zs-kind.is-coral {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.zs-kind.is-amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.zs-kind.is-teal {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-kind.is-blue {
+  background: rgba(124, 195, 234, 0.15);
+  color: var(--blue);
+}
+.zs-word__part {
+  font-size: 12px;
+}
+.zs-word__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.zs-word__text {
+  font: 800 44px / 1.1 var(--font-title) !important;
+  letter-spacing: -0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zs-word__listen {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.zs-word__meaning {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.zs-word__example {
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--panel2);
+}
+.zs-word__tip {
+  font-size: 13px;
+}
+.zs-word__say {
+  align-self: flex-start;
+  min-height: 52px;
+  background: #ff7a66;
+  color: #fff;
+  font: 800 15px var(--font-title);
+}
+.zs-word__say:hover {
+  filter: brightness(1.05);
+}
+.zs-word__say.is-listening {
+  box-shadow: 0 0 0 8px rgba(255, 122, 102, 0.2);
+}
+.zs-word__say.is-right,
+.zs-word__say.is-unchecked {
+  background: var(--accent);
+  color: var(--btn-ink);
+}
+.zs-word__heard {
+  min-height: 1.2em;
+  font-size: 13px;
+  color: var(--coral);
+}
+.zs-words-step__btns {
+  display: flex;
+  gap: 12px;
+}
+.zs-words-step__btns .zs-btn {
+  flex: 1;
+}
+.zs-words-step__note {
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 767px) {
+  .zs-word {
+    padding: 20px 18px;
+  }
+  .zs-word__text {
+    font-size: 34px !important;
+  }
+  .zs-word__say {
+    align-self: stretch;
+  }
+}

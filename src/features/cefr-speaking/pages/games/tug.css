@@ -1,0 +1,331 @@
+/* Debate Tug of War */
+.zs-tug {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zs-tug__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.zs-tug__round {
+  font: 800 16px var(--font-title);
+}
+.zs-tug__you {
+  padding: 6px 12px;
+  border-radius: 10px;
+  font: 800 13px var(--font-title);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-tug__banner {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font: 800 20px / 1.3 var(--font-title);
+}
+.zs-tug__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.zs-tug__scene {
+  flex: 3 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-tug__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+.zs-tug__team {
+  transform: translateX(var(--shift));
+  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.zs-tug__puller {
+  transform: rotate(var(--lean));
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.4s ease-out;
+}
+.zs-tug__meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 12px var(--font-body);
+  color: var(--muted);
+}
+.zs-tug__bar {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #2dd4bf 0 50%, #ff7a66 50% 100%);
+  opacity: 0.8;
+}
+.zs-tug__bar i {
+  position: absolute;
+  top: -5px;
+  width: 6px;
+  height: 20px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: #e05a62;
+  box-shadow: 0 0 0 2px var(--panel);
+  transition: left 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+/* Side panel */
+.zs-tug__panel {
+  flex: 2 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.zs-tug__panel h2 {
+  margin: 0;
+  font: 800 20px var(--font-title);
+}
+.zs-tug__panel p {
+  margin: 0;
+}
+.zs-tug__clock {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: conic-gradient(var(--coral) 0 var(--done), var(--track) var(--done) 100%);
+}
+.zs-tug__clock span {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--panel);
+  font: 800 18px var(--font-title);
+}
+.zs-tug__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.zs-tug__links span {
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font: 700 12px var(--font-body);
+  color: var(--soft);
+}
+.zs-tug__links .is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+button.zs-tug__ideasbtn,
+button.zs-tug__other {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: 700 13px var(--font-body);
+  cursor: pointer;
+  padding: 0;
+}
+.zs-tug__ideas {
+  margin: 0;
+  padding: 10px 14px 10px 28px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zs-tug__ideas .zs-muted {
+  list-style: none;
+  margin-left: -14px;
+  font-size: 12px;
+}
+.zs-tug__pull {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font: 800 18px var(--font-title);
+  color: #03231f;
+}
+.zs-tug__pull.is-won {
+  background: #2dd4bf;
+}
+.zs-tug__pull.is-lost {
+  background: #ff9f90;
+}
+.zs-tug__why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-tug__said {
+  font: 700 16px / 1.45 var(--font-title);
+}
+.zs-tug__bot {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--coral-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Intro and final whistle */
+.zs-tug__intro,
+.zs-tug__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+.zs-tug__intro .zs-tug__scene {
+  flex: 1 1 340px;
+}
+.zs-tug__introtext {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-tug__introtext h1,
+.zs-tug__end h1 {
+  margin: 0;
+  font: 800 32px / 1.1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-tug__introtext > p {
+  margin: 0;
+  line-height: 1.55;
+}
+.zs-tug__statement {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--panel2);
+}
+.zs-tug__statement b {
+  font: 800 18px / 1.3 var(--font-title);
+}
+.zs-tug__sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+button.zs-tug__side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+button.zs-tug__side b {
+  font: 800 16px var(--font-title);
+}
+button.zs-tug__side .zs-muted {
+  font-size: 12px;
+  line-height: 1.4;
+}
+button.zs-tug__side.is-for[aria-checked='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+button.zs-tug__side.is-against[aria-checked='true'] {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+}
+.zs-tug__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zs-tug__typeswitch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-tug__end {
+  flex-direction: column;
+  align-items: stretch;
+}
+.zs-tug__end p {
+  margin: 0;
+}
+.zs-tug__recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zs-tug__recap li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-tug__recap li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zs-tug__recappull {
+  min-width: 58px;
+  font: 800 15px var(--font-title);
+  color: var(--coral);
+}
+.zs-tug__recappull.is-won {
+  color: var(--accent-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-tug__team,
+  .zs-tug__puller,
+  .zs-tug__bar i {
+    transition: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .zs-tug__banner {
+    font-size: 17px;
+  }
+  .zs-tug__introtext h1,
+  .zs-tug__end h1 {
+    font-size: 26px;
+  }
+  .zs-tug__sides {
+    grid-template-columns: 1fr;
+  }
+}

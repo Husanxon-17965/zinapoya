@@ -1,0 +1,201 @@
+/* S13 Mock test: landing and report. The test itself uses the practice runner (practice.css). */
+
+.zs-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zs-mock__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 18px;
+}
+.zs-mock__intro {
+  flex: 3 1 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 28px;
+}
+.zs-mock__intro h1 {
+  margin: 0;
+  font: 800 34px / 1.1 var(--font-title);
+  letter-spacing: -0.03em;
+}
+.zs-mock__intro > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.zs-mock__parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.zs-mock__parts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.zs-mock__parts li:first-child {
+  border-top: 0;
+}
+.zs-mock__parts b {
+  flex: 1;
+  min-width: 140px;
+}
+.zs-mock__parts .zs-muted {
+  font-size: 13px;
+}
+.zs-mock__go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.zs-mock__go .zs-muted {
+  font-size: 13px;
+}
+.zs-mock__last {
+  flex: 2 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.zs-mock__lasthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.zs-mock__lasthead a {
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.zs-mock__big {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.zs-mock__big strong {
+  font: 800 52px / 1 var(--font-title);
+}
+.zs-mock__big span {
+  font: 700 15px var(--font-title);
+  color: var(--soft);
+}
+.zs-mock__big .is-up {
+  color: var(--accent-text);
+}
+.zs-mock__big .is-down {
+  color: var(--coral);
+}
+.zs-mock__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-mock__bartop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--soft);
+}
+.zs-mock__bartop b {
+  color: var(--text);
+}
+.zs-mock__track {
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: var(--track);
+  overflow: hidden;
+}
+.zs-mock__track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--coral);
+}
+.zs-mock__track .zs-part--2 {
+  background: var(--amber);
+}
+.zs-mock__track .zs-part--3 {
+  background: var(--accent);
+}
+.zs-mock__win {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zs-mock__none h2 {
+  margin: 0 0 6px;
+  font: 800 20px var(--font-title);
+}
+.zs-mock__none p {
+  margin: 0;
+  line-height: 1.55;
+}
+.zs-mock__before {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px dashed var(--line);
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-mock__before b {
+  color: var(--text);
+}
+
+/* Report */
+.zs-mockrep__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.zs-mockrep__head .zs-title {
+  margin: 4px 0 6px;
+}
+.zs-mockrep__head p {
+  margin: 0;
+}
+.zs-mockrep__parts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+}
+.zs-mockrep__moved {
+  margin: 0;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+@media (max-width: 767px) {
+  .zs-mock__intro {
+    padding: 20px;
+  }
+  .zs-mock__intro h1 {
+    font-size: 28px;
+  }
+  .zs-mock__go .zs-btn {
+    width: 100%;
+  }
+}

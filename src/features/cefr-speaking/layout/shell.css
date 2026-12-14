@@ -1,0 +1,732 @@
+/* The frame of the stair section (spec 2): top bar, side menu, main area, phone tab bar.
+   Laptop ≥ 1024px: full side menu (≈20%) that can shrink to icons.
+   Tablet 768–1023px: side menu as icons only.
+   Phone < 768px: logo row + section chips on top, tab bar at the bottom, no side menu. */
+
+.zs-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1; /* above the site's page backdrop */
+}
+
+/* ---------------------------------------------------------------- Top bar */
+.zs-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--topbar-h);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+}
+.zs-top__logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--text);
+}
+.zs-top__divider {
+  flex: none;
+  width: 1px;
+  height: 26px;
+  background: var(--line);
+}
+.zs-top__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zs-cefr {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 700 12px var(--font-title);
+  text-decoration: none;
+}
+.zs-cefr:hover {
+  border-color: var(--accent);
+}
+
+/* The 4 exam sections: always visible, always in this order. */
+.zs-sections {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.zs-sections::-webkit-scrollbar {
+  display: none;
+}
+.zs-sections__tab {
+  flex: none;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px var(--font-body);
+  color: var(--soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.zs-sections__tab:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.zs-sections__tab.is-on {
+  font-weight: 700;
+  color: var(--coral);
+  background: var(--coral-soft);
+  border-color: var(--coral-line);
+}
+.zs-sections__tab.is-on:hover {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.zs-sections__tab.is-soon {
+  color: var(--muted);
+  cursor: default;
+}
+.zs-sections__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.zs-sections__tab--speaking .zs-sections__dot {
+  background: var(--sec-speaking);
+}
+.zs-sections__tab--writing .zs-sections__dot {
+  background: var(--sec-writing);
+}
+.zs-sections__tab--reading .zs-sections__dot {
+  background: var(--sec-reading);
+}
+.zs-sections__tab--listening .zs-sections__dot {
+  background: var(--sec-listening);
+}
+.zs-sections__soon {
+  font: 700 9px var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.zs-streak {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 800 14px var(--font-title);
+}
+
+.zs-bell {
+  position: relative;
+}
+.zs-bell__count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #ff7a66;
+  color: #fff;
+  font: 800 10px/17px var(--font-body);
+  text-align: center;
+}
+
+/* The site's language switch, drawn as the design's small "EN" box. */
+.zs .lang-switch {
+  position: relative;
+}
+.zs .lang-switch__btn {
+  height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--soft);
+  font: 700 12px var(--font-body);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: none;
+}
+.zs .lang-switch__btn:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.zs .lang-switch__globe {
+  display: none;
+}
+.zs .lang-menu {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+.zs .lang-menu__item {
+  color: var(--text);
+}
+.zs .lang-menu__item:hover,
+.zs .lang-menu__item.is-on {
+  background: var(--panel2);
+}
+
+/* Avatar + its menu */
+.zs-pm {
+  position: relative;
+  flex: none;
+}
+.zs-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-line);
+  background: #3b5b7a;
+  color: #fff !important;
+  font: 800 13px var(--font-title) !important;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.zs-pm__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: 270px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+.zs-pm__name {
+  font: 800 16px var(--font-title);
+  padding: 0 4px;
+}
+.zs-pm__panel > small {
+  padding: 0 4px 4px;
+  font-size: 12px;
+}
+.zs-pm__phone {
+  display: none;
+}
+.zs-pm__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 4px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.zs-pm__row--lang {
+  flex-direction: column;
+  align-items: stretch;
+}
+.zs-pm__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: 600 14px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+.zs-pm__link:hover {
+  background: var(--panel2);
+}
+.zs-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #ff7a66;
+  color: #fff;
+  font: 800 11px/20px var(--font-body);
+  text-align: center;
+}
+/* Light / dark choice inside the menu */
+.zs-seg {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--panel2);
+  gap: 2px;
+}
+.zs-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--soft);
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+}
+.zs-seg button[aria-checked='true'] {
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+/* The site's three-language picker, in the stair colours */
+.zs .lang-seg {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.zs .lang-seg__btn {
+  flex: 1;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--soft);
+  font: 600 12px var(--font-body);
+  cursor: pointer;
+}
+.zs .lang-seg__btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------------- Body: side menu + main */
+.zs-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.zs-side {
+  position: sticky;
+  top: var(--topbar-h);
+  flex: none;
+  width: var(--side-w);
+  height: calc(100vh - var(--topbar-h));
+  height: calc(100dvh - var(--topbar-h));
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  background: var(--bg2);
+  border-right: 1px solid var(--line);
+}
+.zs-side__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  min-height: 28px;
+}
+.zs-side__title {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.zs-side__toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+.zs-side__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zs-side__item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 11px;
+  text-decoration: none;
+  font: 500 14px var(--font-body);
+  color: var(--soft);
+}
+.zs-side__item:hover {
+  background: var(--panel2);
+  color: var(--text);
+}
+.zs-side__item.is-on {
+  font-weight: 700;
+  color: var(--text);
+  background: var(--panel2);
+}
+.zs-side__item .zs-icon {
+  flex: none;
+}
+.zs-side__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.zs-side__meta {
+  margin-left: auto;
+  font: 600 11px var(--font-body);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.zs-side__coach {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 10px;
+  font: 600 14px var(--font-body);
+}
+.zs-side__coach:hover {
+  filter: brightness(1.08);
+}
+.zs-side__level {
+  margin-top: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zs-side__level-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.zs-side__level-name {
+  font: 800 22px var(--font-title);
+}
+.zs-side__level-note {
+  font-size: 12px;
+  color: var(--soft);
+}
+.zs-side__level-note b {
+  color: var(--text);
+}
+
+/* Progress bar (used in the level card; later in cards too). */
+.zs-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+}
+.zs-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.5s ease;
+}
+
+/* Icons only: the student shrank it (laptop), or a tablet screen. */
+.zs-side.is-collapsed {
+  width: var(--side-w-icons);
+  padding-inline: 12px;
+}
+.zs-side.is-collapsed .zs-side__head {
+  justify-content: center;
+  padding: 0;
+}
+.zs-side.is-collapsed .zs-side__title,
+.zs-side.is-collapsed .zs-side__meta,
+.zs-side.is-collapsed .zs-side__level {
+  display: none;
+}
+.zs-side.is-collapsed .zs-side__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.zs-side.is-collapsed .zs-side__item,
+.zs-side.is-collapsed .zs-side__coach {
+  justify-content: center;
+  padding: 0;
+}
+
+.zs-main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 40px 44px;
+}
+/* Pages fill the whole main area, so when the side menu shrinks the page simply grows into the
+   freed space (no empty strip on the right). Only very wide screens get a cap, centred. */
+.zs-page {
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+/* Placeholder for screens built in later stages */
+.zs-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding-top: 12px;
+}
+.zs-placeholder p {
+  font-size: 16px;
+}
+
+.zs-loading {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+}
+.zs-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--track);
+  border-top-color: var(--accent);
+  animation: zs-spin 0.8s linear infinite;
+}
+@keyframes zs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------- Phone header + tab bar */
+.zs-ptop,
+.zs-tabbar {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- Tablet: icons-only side menu */
+@media (max-width: 1023px) {
+  .zs-side,
+  .zs-side.is-collapsed {
+    width: var(--side-w-icons);
+    padding-inline: 12px;
+  }
+  .zs-side__toggle {
+    display: none;
+  }
+  .zs-side__title,
+  .zs-side__meta,
+  .zs-side__level {
+    display: none;
+  }
+  .zs-side__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .zs-side__item,
+  .zs-side__coach {
+    justify-content: center;
+    padding: 0;
+  }
+  .zs-main {
+    padding: 26px 28px 40px;
+  }
+  /* Tablet top bar: keep all 4 sections visible — logo mark only, tighter tabs, "Soon" for screen readers. */
+  .zs-top {
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .zs-top__divider,
+  .zs-top .logo__text {
+    display: none;
+  }
+  .zs-top .zs-sections__tab {
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .zs-top .zs-sections__soon {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .zs-top__right {
+    gap: 6px;
+  }
+}
+
+/* ---------------------------------------------------------------- Phone */
+@media (max-width: 767px) {
+  .zs-top,
+  .zs-side {
+    display: none;
+  }
+
+  .zs-ptop {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--line);
+  }
+  .zs-ptop__row {
+    height: 54px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zs-ptop__space {
+    flex: 1;
+  }
+  .zs-ptop .zs-cefr {
+    height: 26px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .zs-ptop .zs-cefr .zs-icon {
+    display: none;
+  }
+  .zs-ptop .zs-streak {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .zs-ptop .zs-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px !important;
+  }
+  .zs-sections--chips {
+    height: 46px;
+    padding: 0 12px;
+    align-items: center;
+  }
+  .zs-sections--chips .zs-sections__tab {
+    flex: 1 0 auto;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 10px;
+    justify-content: center;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .zs-sections--chips .zs-sections__dot {
+    width: 6px;
+    height: 6px;
+  }
+  /* "Soon" does not fit on a phone chip: kept for screen readers only. */
+  .zs-sections--chips .zs-sections__soon {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .zs-pm__panel {
+    position: fixed;
+    top: 56px;
+    right: 12px;
+    width: min(300px, calc(100vw - 24px));
+  }
+  .zs-pm__phone {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .zs-main {
+    padding: 16px 16px calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px) + 24px);
+  }
+  .zs-shell.is-focus .zs-main {
+    padding-bottom: 32px;
+  }
+
+  .zs-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    height: calc(var(--tabbar-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    background: var(--bg2);
+    border-top: 1px solid var(--line);
+  }
+  .zs-tabbar__tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 44px;
+    text-decoration: none;
+    font: 600 11px var(--font-body);
+    color: var(--muted);
+  }
+  .zs-tabbar__tab.is-on {
+    font-weight: 700;
+    color: var(--text);
+  }
+}
+
+a.zs-side__level--new {
+  text-decoration: none;
+  color: inherit;
+  border-color: var(--accent-line);
+}
+a.zs-side__level--new:hover {
+  border-color: var(--accent);
+}
+a.zs-side__level--new b {
+  color: var(--accent-text);
+}

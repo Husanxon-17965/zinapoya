@@ -57,6 +57,8 @@ const WritingCheck = page(() => import('../features/writing/pages/WritingCheck.j
 const WritingSamples = page(() => import('../features/writing/pages/WritingSamples.jsx'));
 const WritingGames = page(() => import('../features/writing/games/WritingGames.jsx'));
 const CefrHub = page(() => import('../features/home/pages/CefrHub.jsx'));
+// New CEFR Speaking "stair" (ZINAPOYA_SPEAKING_SPEC.md): its own frame and pages under /cefr/speaking.
+const StairSpeaking = page(() => import('../features/cefr-speaking/SpeakingApp.jsx'));
 const PointHunter = page(() => import('../features/writing/games/PointHunter.jsx'));
 const RegisterSwitch = page(() => import('../features/writing/games/RegisterSwitch.jsx'));
 const LetterPuzzle = page(() => import('../features/writing/games/LetterPuzzle.jsx'));
@@ -181,6 +183,7 @@ function Screens() {
         <Route path="/learn/:id" element={lazyEl(<AreaLanding />)} />
         <Route path="/welcome" element={user ? lazyEl(<Welcome />) : <Navigate to="/login?next=%2Fwelcome" replace />} />
         {!user && <Route path="/privacy" element={lazyEl(<Privacy />)} />}
+        <Route path="/cefr/speaking/*" element={lazyEl(<StairSpeaking />)} />
 
         <Route element={<Layout />}>
           <Route path="/my" element={<Gate why="Log in to see your areas and progress."><MyLearning /></Gate>} />

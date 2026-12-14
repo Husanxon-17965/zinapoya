@@ -1,0 +1,227 @@
+/* City Drive */
+.zs-cd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zs-cd__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.zs-cd__hud {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #061a1b;
+  color: #eaf6f4;
+  font: 600 13px var(--font-body);
+}
+.zs-cd__hud b {
+  font: 800 18px var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.zs-cd__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.zs-cd__left {
+  flex: 3 1 440px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-cd__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+.zs-cd__wheel {
+  transform: rotate(var(--spin));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.zs-cd__red {
+  animation: zs-cd-blink 0.8s ease-in-out infinite alternate;
+}
+@keyframes zs-cd-blink {
+  to {
+    opacity: 0.55;
+  }
+}
+.zs-cd__status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.zs-cd__status.is-go {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-cd__status.is-slow {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.zs-cd__status.is-red,
+.zs-cd__status.is-stalled {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.zs-cd__card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #fff3d6;
+  color: #2b2210;
+}
+.zs-cd__cardlabel {
+  font: 800 11px var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9a6200;
+}
+.zs-cd__card h2 {
+  margin: 4px 0 8px;
+  font: 800 22px var(--font-title);
+  color: #2b2210;
+}
+.zs-cd__card ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.45;
+}
+.zs-cd__card li {
+  color: #2b2210;
+}
+.zs-cd__panel {
+  flex: 2 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.zs-cd__panel h2 {
+  margin: 0;
+  font: 800 20px var(--font-title);
+}
+.zs-cd__panel p {
+  margin: 0;
+}
+.zs-cd__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.zs-cd__chips span {
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font: 700 12px var(--font-body);
+  color: var(--soft);
+}
+.zs-cd__chips .is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-cd__links {
+  font-size: 13px;
+}
+
+/* Intro and parked */
+.zs-cd__intro,
+.zs-cd__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+.zs-cd__introart {
+  flex: 1 1 340px;
+}
+.zs-cd__introtext {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-cd__introtext h1,
+.zs-cd__end h1 {
+  margin: 0;
+  font: 800 32px / 1.1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-cd__rules {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.zs-cd__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zs-cd__typeswitch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-cd__end {
+  flex-direction: column;
+}
+.zs-cd__end p {
+  margin: 0;
+}
+.zs-cd__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.zs-cd__stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--panel2);
+}
+.zs-cd__stats b {
+  font: 800 24px var(--font-title);
+}
+.zs-cd__stats span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.zs-cd__said {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel2);
+  line-height: 1.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zs-cd__red {
+    animation: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .zs-cd__stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .zs-cd__introtext h1,
+  .zs-cd__end h1 {
+    font-size: 26px;
+  }
+}

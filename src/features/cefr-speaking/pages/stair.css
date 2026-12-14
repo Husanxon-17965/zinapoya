@@ -1,0 +1,335 @@
+/* S18 My stair (design-source/S18Stair). */
+.zs-stair {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.zs-stair__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.zs-stair__levels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.zs-stair__levels .zs-level {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.zs-stair__intro {
+  margin-top: 6px;
+  font-size: 15px;
+  max-width: 640px;
+}
+.zs-stair__stats {
+  display: flex;
+  gap: 10px;
+}
+.zs-stat {
+  padding: 10px 14px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.zs-stat .zs-muted {
+  font-size: 12px;
+}
+.zs-stat strong {
+  font: 800 22px var(--font-title);
+}
+.zs-stat__stars {
+  color: var(--amber);
+}
+
+.zs-stair__layout {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.zs-stair__blocks {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* A block of 8 steps */
+.zs-block {
+  padding: 16px 18px 18px;
+}
+.zs-block__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.zs-block__title {
+  font: 800 16px var(--font-title);
+}
+.zs-block__sub {
+  font-size: 12px;
+}
+.zs-block__state {
+  margin-left: auto;
+  font: 700 12px var(--font-body);
+  color: var(--muted);
+}
+.zs-block__state.is-done {
+  color: var(--accent-text);
+}
+.zs-block__state.is-here {
+  color: var(--amber);
+}
+.zs-block__tiles {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+/* One step tile */
+.zs-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 0 8px;
+  border-radius: 14px 14px 6px 6px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  transition: transform 0.15s ease, box-shadow 0.3s ease;
+}
+.zs-tile:hover {
+  transform: translateY(-2px);
+}
+.zs-tile.is-done {
+  background: var(--type);
+  border-color: var(--type);
+  color: #10201f; /* dark ink on coloured tiles (spec 10) */
+}
+.zs-tile.is-now {
+  background: var(--panel);
+  border: 3px solid var(--type);
+  color: var(--text);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--type) 20%, transparent);
+  animation: zs-glow 0.6s ease-out;
+}
+.zs-tile.is-selected {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.zs-tile__n {
+  font: 800 12px var(--font-title);
+}
+.zs-tile__stars {
+  min-height: 14px;
+  font: 700 11px var(--font-body);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.zs-tile.is-done .zs-tile__stars {
+  color: rgba(16, 32, 31, 0.75);
+}
+.zs-star.is-off {
+  opacity: 0.3;
+}
+.zs-tile.is-now .zs-tile__stars {
+  color: var(--accent-text);
+}
+@keyframes zs-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--type) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--type) 20%, transparent);
+  }
+}
+
+/* Legend of the 8 step types */
+.zs-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.zs-legend li {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 12px var(--font-body);
+  color: var(--soft);
+}
+.zs-legend__sw {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: #10201f;
+}
+
+/* Right panel: the selected step */
+.zs-detail {
+  flex: 1 1 320px;
+  max-width: 400px;
+  padding: 22px;
+  border-radius: 24px;
+  border-width: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: calc(var(--topbar-h) + 20px);
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+.zs-detail.is-now {
+  border-color: var(--type);
+}
+.zs-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.zs-detail__icon {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--type);
+  color: #10201f;
+  display: grid;
+  place-items: center;
+}
+.zs-detail .zs-label {
+  letter-spacing: 0.06em;
+}
+.zs-detail__title {
+  font: 800 21px / 1.2 var(--font-title);
+}
+.zs-detail__chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.zs-detail__chips span {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--panel2);
+  color: var(--soft);
+  font: 600 12px var(--font-body);
+  display: inline-flex;
+  align-items: center;
+}
+.zs-detail__chips .zs-detail__status {
+  font-weight: 700;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.zs-detail__chips .zs-detail__status.is-locked {
+  background: var(--panel2);
+  color: var(--muted);
+}
+.zs-detail__h {
+  font: 800 14px var(--font-title);
+  margin-bottom: 4px !important;
+}
+.zs-detail p.zs-soft {
+  font-size: 14px;
+  line-height: 1.55;
+}
+.zs-detail__rules {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel2);
+}
+.zs-detail__rules h3 {
+  margin-bottom: 8px !important;
+}
+.zs-detail__rules ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.zs-detail__rules li {
+  display: flex;
+  gap: 10px;
+  padding: 4px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-detail__box {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 5px;
+  border: 2px solid var(--accent);
+}
+.zs-detail__note {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.zs-detail__note b {
+  color: var(--text);
+}
+.zs-detail .zs-btn {
+  min-height: 54px;
+}
+
+@media (max-width: 1100px) {
+  .zs-detail {
+    max-width: none;
+    position: static;
+  }
+}
+@media (max-width: 767px) {
+  .zs-stair__stats {
+    width: 100%;
+  }
+  .zs-stat {
+    flex: 1;
+  }
+  .zs-block {
+    padding: 14px 12px 14px;
+    border-radius: 18px;
+  }
+  .zs-block__tiles {
+    gap: 4px;
+  }
+  .zs-tile {
+    border-radius: 10px 10px 5px 5px;
+    padding-bottom: 6px;
+  }
+  .zs-tile__icon {
+    width: 16px;
+    height: 16px;
+  }
+  .zs-tile__stars {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .zs-detail {
+    padding: 18px;
+  }
+}

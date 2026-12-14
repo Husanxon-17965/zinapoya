@@ -316,6 +316,42 @@ remote.vapidPublicKey = async () => {
   vapidKey = data.publicKey;
   return vapidKey;
 };
+// CEFR Speaking reminder settings and the Telegram link (supabase/migrations/14_reminder_settings.sql).
+// Each throws an error with .notLive = true while that migration is not run on the server yet.
+const notLive = () => Object.assign(new Error('The new reminder service is not switched on yet.'), { notLive: true });
+remote.reminderSettings = async () => {
+  const uid = await currentUid();
+  if (!uid) return null;
+  const { data, error } = await supabase.from('reminder_settings').select('enabled, time, channels, quiet_from, quiet_to, streak_rescue, leaderboard_news, exam_countdown, telegram_chat_id').eq('user_id', uid).maybeSingle();
+  if (error) throw notSetUp(error) ? notLive() : error;
+  if (!data) return null;
+  return {
+    enabled: data.enabled,
+    time: data.time,
+    channels: data.channels,
+    quietFrom: data.quiet_from,
+    quietTo: data.quiet_to,
+    streakRescue: data.streak_rescue,
+    leaderboardNews: data.leaderboard_news,
+    examCountdown: data.exam_countdown,
+    telegramLinked: data.telegram_chat_id != null,
+  };
+};
+remote.saveReminderSettings = async (settings) => {
+  const { error } = await supabase.rpc('save_reminder_settings', { p: settings });
+  if (error) throw notSetUp(error) || error.code === 'PGRST202' ? notLive() : error;
+};
+remote.telegramLink = async () => {
+  const [{ data: token, error }, bot] = await Promise.all([supabase.rpc('telegram_link_token'), supabase.functions.invoke('reminders', { body: { action: 'telegram-bot' } })]);
+  if (error) throw notSetUp(error) || error.code === 'PGRST202' ? notLive() : error;
+  const username = bot.data?.username;
+  if (!username) throw notLive();
+  return `https://t.me/${username}?start=${token}`;
+};
+remote.telegramUnlink = async () => {
+  const { error } = await supabase.rpc('telegram_unlink');
+  if (error) throw notSetUp(error) || error.code === 'PGRST202' ? notLive() : error;
+};
 remote.deletePushSubscription = async (endpoint) => {
   const { error } = await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint);
   if (error) throw error;
@@ -765,6 +801,20 @@ local.savePushSubscription = async () => {
   throw new Error('Reminders work after the site is connected to Supabase.');
 };
 local.deletePushSubscription = async () => {};
+// Demo mode has no server: reminder settings stay on this device only.
+const demoOnly = () => Object.assign(new Error('Reminders need the live site.'), { notLive: true });
+local.reminderSettings = async () => {
+  throw demoOnly();
+};
+local.saveReminderSettings = async () => {
+  throw demoOnly();
+};
+local.telegramLink = async () => {
+  throw demoOnly();
+};
+local.telegramUnlink = async () => {
+  throw demoOnly();
+};
 
 // Local demo mode has no AI, so writing checks need the live site.
 local.writing = {

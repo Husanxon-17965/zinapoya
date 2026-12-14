@@ -1,0 +1,128 @@
+/* Timer ring, waveform, score ring (design-source/S06Answer, S07Feedback). */
+.zs-timer {
+  --ring: #ff7a66;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring) 0 var(--done), var(--track) var(--done) 100%);
+  display: grid;
+  place-items: center;
+  transition: background 0.3s linear;
+}
+.zs-timer.is-prep {
+  --ring: var(--amber);
+}
+.zs-timer__inner {
+  width: calc(100% - 22px);
+  height: calc(100% - 22px);
+  border-radius: 50%;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.zs-timer__time {
+  font: 800 54px / 1 var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.zs-timer__label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.zs-wave {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 56px;
+}
+.zs-wave span {
+  width: 5px;
+  border-radius: 3px;
+  background: var(--track);
+  transition: height 0.12s ease;
+}
+.zs-wave span.is-voice {
+  background: #ff7a66;
+}
+.zs-wave span.is-teal {
+  background: var(--accent);
+}
+.zs-wave--small {
+  flex: 1;
+  height: 30px;
+  gap: 3px;
+}
+.zs-wave--small span {
+  flex: 1;
+  width: auto;
+  border-radius: 2px;
+}
+
+.zs-score {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0 var(--pct), var(--track) var(--pct) 100%);
+  display: grid;
+  place-items: center;
+  animation: zs-ring-in 0.6s ease-out;
+}
+.zs-score__inner {
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  border-radius: 50%;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.zs-score strong {
+  font: 800 30px / 1 var(--font-title);
+}
+.zs-score small {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.zs-score--s {
+  width: 64px;
+  height: 64px;
+}
+.zs-score--s strong {
+  font-size: 18px;
+}
+.zs-score--l {
+  width: 150px;
+  height: 150px;
+}
+.zs-score--l strong {
+  font-size: 42px;
+}
+@keyframes zs-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (max-width: 767px) {
+  .zs-timer {
+    width: 200px;
+    height: 200px;
+  }
+  .zs-timer__time {
+    font-size: 46px;
+  }
+  .zs-wave {
+    gap: 3px;
+  }
+  .zs-wave span {
+    width: 4px;
+  }
+}

@@ -1,0 +1,342 @@
+/* Market Day */
+.zs-mkt {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zs-mkt__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.zs-mkt__count {
+  font: 800 16px var(--font-title);
+}
+.zs-mkt__streak {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  font: 800 14px var(--font-title);
+}
+.zs-mkt__streak.is-hot {
+  background: #ffc928;
+  color: #2b2210;
+  animation: zs-mkt-pop 0.4s ease-out;
+}
+.zs-mkt__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.zs-mkt__stage {
+  position: relative;
+  flex: 3 1 460px;
+  min-width: 0;
+}
+
+/* The scene */
+.zs-mkt__scene {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.zs-mkt__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zs-mkt__lamp {
+  animation: zs-mkt-swing 3s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+@keyframes zs-mkt-swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+.zs-mkt__buyer {
+  transition: transform 0.7s ease-in-out, opacity 0.7s;
+}
+.zs-mkt__buyer.is-in {
+  animation: zs-mkt-walkin 0.7s ease-out;
+}
+.zs-mkt__buyer.is-away {
+  transform: translateX(160px);
+  opacity: 0;
+}
+@keyframes zs-mkt-walkin {
+  from {
+    transform: translateX(160px);
+  }
+}
+.zs-mkt__jar.is-gain {
+  animation: zs-mkt-pop 0.5s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes zs-mkt-pop {
+  50% {
+    transform: scale(1.18);
+  }
+}
+.zs-mkt__coins {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(6, 26, 27, 0.75);
+  color: #ffc928;
+  font: 800 20px var(--font-title);
+}
+.zs-mkt__gain {
+  position: absolute;
+  left: 9%;
+  bottom: 18%;
+  color: #ffc928;
+  font: 800 28px var(--font-title);
+  text-shadow: 0 2px 0 #2b2210;
+  animation: zs-mkt-rise 1s ease-out forwards;
+}
+@keyframes zs-mkt-rise {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+}
+
+/* The buyer's speech bubble */
+.zs-mkt__bubble {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  max-width: 52%;
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  background: #f4f1ea;
+  color: #2b2210;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.zs-mkt__bubble p {
+  margin: 2px 0 0;
+  font: 700 15px / 1.35 var(--font-title);
+}
+.zs-mkt__who {
+  font: 700 11px var(--font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9a6200;
+}
+.zs-mkt__bubble.is-leaves {
+  background: #ffd9d3;
+}
+.zs-mkt__bubble.is-happy {
+  background: #cff5ee;
+}
+
+/* Side panel */
+.zs-mkt__panel {
+  flex: 2 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.zs-mkt__patience {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--track);
+  overflow: hidden;
+}
+.zs-mkt__patience span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.1s linear, background 0.3s;
+}
+.zs-mkt__patience .is-ok {
+  background: var(--accent);
+}
+.zs-mkt__patience .is-warn {
+  background: #ffc928;
+}
+.zs-mkt__patience .is-low {
+  background: #ff8a80;
+}
+.zs-mkt__ptext {
+  font-size: 13px;
+}
+.zs-mkt__q {
+  margin: 0;
+  font: 800 22px / 1.25 var(--font-title);
+}
+.zs-mkt__sold {
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 12px;
+  font: 800 22px var(--font-title);
+  color: #2b2210;
+  background: #ffc928;
+}
+.zs-mkt__sold.is-leaves {
+  background: #ff9f90;
+}
+.zs-mkt__sold.is-ok {
+  background: #f7d35c;
+}
+.zs-mkt__why {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-mkt__said {
+  margin: 0;
+  font: 700 16px / 1.45 var(--font-title);
+}
+.zs-mkt__typeswitch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+/* Intro and closing time */
+.zs-mkt__intro,
+.zs-mkt__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+}
+.zs-mkt__intro .zs-mkt__scene {
+  flex: 1 1 340px;
+}
+.zs-mkt__introtext {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-mkt__introtext h1,
+.zs-mkt__end h1 {
+  margin: 0;
+  font: 800 34px / 1.1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-mkt__rules {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.zs-mkt__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zs-mkt__end {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.zs-mkt__end p {
+  margin: 0;
+}
+.zs-mkt__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  font-size: 28px;
+}
+.zs-mkt__total strong {
+  font: 800 56px / 1 var(--font-title);
+  color: #ffc928;
+}
+.zs-mkt__total .zs-muted {
+  font-size: 15px;
+}
+.zs-mkt__best {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  line-height: 1.5;
+}
+.zs-mkt__recap {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zs-mkt__recap li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-mkt__recap li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zs-mkt__recapc {
+  min-width: 34px;
+  font: 800 16px var(--font-title);
+  color: #ffc928;
+}
+.zs-mkt__recap .is-leaves .zs-mkt__recapc {
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zs-mkt__lamp,
+  .zs-mkt__buyer,
+  .zs-mkt__jar,
+  .zs-mkt__gain,
+  .zs-mkt__streak {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .zs-mkt__q {
+    display: none; /* the speech bubble right above already shows the question */
+  }
+  .zs-mkt__bubble {
+    position: static;
+    max-width: none;
+    margin-top: 10px;
+    border-radius: 16px;
+  }
+  .zs-mkt__introtext h1,
+  .zs-mkt__end h1 {
+    font-size: 28px;
+  }
+}

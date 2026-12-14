@@ -1,0 +1,46 @@
+/* The in-app reminder banner (spec S20, 4.6). */
+.zs-rbanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto 18px;
+  max-width: 1600px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--amber);
+  background: var(--amber-soft);
+}
+.zs-rbanner.is-example {
+  margin: 0;
+}
+.zs-rbanner__icon {
+  font-size: 22px;
+}
+.zs-rbanner__text {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.zs-rbanner__text b {
+  font: 800 15px var(--font-title);
+}
+.zs-rbanner__text span {
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-rbanner__go {
+  min-height: 40px;
+}
+.zs-rbanner__note {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+button.zs-rbanner__close {
+  font-size: 20px;
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .zs-rbanner__go {
+    flex: 1;
+  }
+}

@@ -1,0 +1,375 @@
+/* Penalty Shootout */
+.zs-pen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.zs-pen__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+.zs-pen__kick {
+  font: 800 16px var(--font-title);
+}
+.zs-pen__top .zs-pen__score {
+  margin-left: auto;
+}
+.zs-pen__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* The pitch */
+.zs-pen__pitch {
+  position: relative;
+  flex: 3 1 460px;
+  min-width: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #14596b;
+}
+.zs-pen__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.zs-pen__ball {
+  transform: translate(var(--bx), var(--by)) scale(var(--bs));
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.zs-pen__keeper {
+  transform: translateX(var(--kx)) rotate(var(--rot));
+  transform-box: fill-box;
+  transform-origin: 50% 90%;
+  transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1) 0.08s;
+}
+/* A new kick: everything back on the spot at once, no flying backwards. */
+.zs-pen__pitch:not(.is-goal):not(.is-saved):not(.is-wide) .zs-pen__ball,
+.zs-pen__pitch:not(.is-goal):not(.is-saved):not(.is-wide) .zs-pen__keeper {
+  transition: none;
+}
+.zs-pen__keeper {
+  animation: zs-pen-sway 1.6s ease-in-out infinite alternate;
+}
+.zs-pen__pitch.is-goal .zs-pen__keeper,
+.zs-pen__pitch.is-saved .zs-pen__keeper,
+.zs-pen__pitch.is-wide .zs-pen__keeper {
+  animation: none;
+}
+@keyframes zs-pen-sway {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(6px);
+  }
+}
+.zs-pen__pitch.is-goal .zs-pen__net {
+  animation: zs-pen-net 0.5s ease-out 0.5s;
+}
+@keyframes zs-pen-net {
+  50% {
+    transform: translateY(4px);
+  }
+}
+.zs-pen__aim {
+  animation: zs-pen-pulse 1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes zs-pen-pulse {
+  50% {
+    transform: scale(1.15);
+  }
+}
+.zs-pen__zones {
+  position: absolute;
+  left: 20%;
+  top: 17.7%;
+  width: 60%;
+  height: 47.7%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+button.zs-pen__zone {
+  margin: 3px;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button.zs-pen__zone:hover,
+button.zs-pen__zone:focus-visible {
+  border-color: #ffc928;
+  background: rgba(255, 201, 40, 0.22);
+  outline: none;
+}
+.zs-pen__flash {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  padding: 8px 20px;
+  border-radius: 14px;
+  font: 800 34px var(--font-title);
+  letter-spacing: 0.04em;
+  color: #03231f;
+  animation: zs-pen-flash 0.4s ease-out 0.5s both;
+}
+.zs-pen__flash.is-goal {
+  background: #2dd4bf;
+}
+.zs-pen__flash.is-saved {
+  background: #ffc928;
+}
+.zs-pen__flash.is-wide {
+  background: #ff9f90;
+}
+@keyframes zs-pen-flash {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Scoreboard */
+.zs-pen__score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #061a1b;
+  color: #eaf6f4;
+}
+.zs-pen__side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.zs-pen__side.is-bot {
+  align-items: flex-end;
+}
+.zs-pen__num {
+  font: 800 26px / 1 var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.zs-pen__dots {
+  display: flex;
+  gap: 4px;
+}
+.zs-pen__dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1a4244;
+}
+.zs-pen__dots .is-now {
+  box-shadow: 0 0 0 2px #ffc928;
+}
+.zs-pen__dots .is-goal {
+  background: #2dd4bf;
+}
+.zs-pen__dots .is-miss {
+  background: #ff8a80;
+}
+
+/* Side panel */
+.zs-pen__panel {
+  flex: 2 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.zs-pen__panel h2 {
+  margin: 0;
+  font: 800 22px / 1.25 var(--font-title);
+}
+.zs-pen__panel p {
+  margin: 0;
+}
+.zs-pen__typeswitch {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+.zs-pen__clock {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(var(--coral) 0 var(--done), var(--track) var(--done) 100%);
+}
+.zs-pen__clock span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--panel);
+  font: 800 20px var(--font-title);
+}
+.zs-pen__tip {
+  font-size: 13px;
+}
+.zs-pen__result {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font: 800 18px var(--font-title);
+  color: #03231f;
+}
+.zs-pen__result.is-goal {
+  background: #2dd4bf;
+}
+.zs-pen__result.is-saved {
+  background: #ffc928;
+}
+.zs-pen__result.is-wide {
+  background: #ff9f90;
+}
+.zs-pen__said {
+  font: 700 16px / 1.45 var(--font-title);
+}
+.zs-pen__bot {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+}
+
+/* Intro and full time */
+.zs-pen__intro,
+.zs-pen__end {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  overflow: hidden;
+}
+.zs-pen__intro .zs-pen__pitch {
+  flex: 1 1 340px;
+}
+.zs-pen__introtext {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-pen__introtext h1,
+.zs-pen__end h1 {
+  margin: 0;
+  font: 800 34px / 1.1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-pen__rules {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+.zs-pen__go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.zs-pen__end {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.zs-pen__end p {
+  margin: 0;
+}
+.zs-pen__recap {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zs-pen__recap li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--panel2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-pen__recap li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.zs-pen__recapmark {
+  font-size: 20px;
+}
+.zs-pen .zs-confetti {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 240px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.zs-pen .zs-confetti span {
+  position: absolute;
+  top: -20px;
+  border-radius: 2px;
+  animation-name: zs-pen-fall;
+  animation-fill-mode: forwards;
+  animation-timing-function: ease-out;
+}
+@keyframes zs-pen-fall {
+  to {
+    transform: translateY(240px) rotate(260deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zs-pen__ball,
+  .zs-pen__keeper {
+    transition: none !important;
+  }
+  .zs-pen__keeper,
+  .zs-pen__aim,
+  .zs-pen__net,
+  .zs-pen__flash,
+  .zs-pen .zs-confetti span {
+    animation: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .zs-pen__top .zs-pen__score {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .zs-pen__introtext h1,
+  .zs-pen__end h1 {
+    font-size: 28px;
+  }
+}

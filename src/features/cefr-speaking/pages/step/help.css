@@ -1,0 +1,384 @@
+/* S19 Step not passed yet, its quick fixes, the warm-up, and the retry notes (stage 4). */
+
+.zs-help,
+.zs-qfix,
+.zs-warm {
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zs-help__back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  text-decoration: none;
+  font: 600 14px var(--font-body);
+}
+.zs-help__back:hover {
+  color: var(--text);
+}
+
+/* Head: ring + "NOT PASSED YET" + headline */
+.zs-help__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 26px;
+  padding: 26px 28px;
+}
+.zs-needring {
+  position: relative;
+  flex: none;
+  width: 124px;
+  height: 124px;
+}
+.zs-needring__in {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.zs-needring__in strong {
+  font: 800 34px / 1 var(--font-title);
+}
+.zs-needring__in small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.zs-help__headtext {
+  flex: 1 1 300px;
+}
+.zs-help__kicker {
+  font: 700 12px var(--font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.zs-help__title {
+  margin: 6px 0 8px;
+  font: 800 32px / 1.15 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-help__headtext p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Requirement cards */
+.zs-help__reqs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.zs-help__req {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+}
+.zs-help__req b {
+  display: block;
+  font-size: 14px;
+}
+.zs-help__req .zs-muted {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+}
+.zs-help__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font: 800 14px var(--font-title);
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+.zs-help__req.is-ok .zs-help__mark,
+.zs-help__mark.is-ok {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Quick fixes (radio cards) */
+.zs-help__fixes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-help__fixes-h {
+  margin: 0;
+  font: 800 18px var(--font-title);
+}
+.zs-help__fixes-h .zs-muted {
+  font: 500 14px var(--font-body);
+}
+.zs-help__fixlist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-help__fix {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+.zs-help__fix[aria-checked='true'] {
+  background: var(--panel2);
+  border-color: var(--accent);
+}
+.zs-help__fix:focus-visible {
+  outline: 3px solid var(--accent-line);
+  outline-offset: 2px;
+}
+.zs-help__fixicon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  color: #10201f;
+}
+.zs-help__fixtext {
+  flex: 1;
+  min-width: 0;
+}
+.zs-help__fixtop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+.zs-help__fixtop b {
+  font: 800 16px var(--font-title);
+}
+.zs-help__fixtop .zs-muted {
+  font-size: 12px;
+}
+.zs-help__fixtext > .zs-soft {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zs-help__best {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: 700 11px var(--font-body);
+}
+.zs-help__radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.zs-help__fix[aria-checked='true'] .zs-help__radio {
+  border-color: var(--accent);
+}
+.zs-help__fix[aria-checked='true'] .zs-help__radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.zs-help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.zs-help__rule {
+  flex: 1 1 220px;
+  font-size: 13px;
+}
+.zs-help__note {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.zs-help__note b {
+  color: var(--text);
+}
+
+/* The coach added a warm-up */
+.zs-help__warmup {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border-color: var(--amber);
+}
+.zs-help__warmup h2 {
+  margin: 0 0 4px;
+  font: 800 18px var(--font-title);
+}
+.zs-help__warmup p {
+  margin: 0;
+}
+.zs-help__warmup-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+/* Quick-fix screens */
+.zs-qfix__q {
+  margin: 6px 0 10px;
+  font: 800 20px / 1.3 var(--font-title);
+}
+.zs-qfix__model,
+.zs-qfix__slip {
+  padding: 20px 22px;
+}
+.zs-qfix__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.zs-qfix__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.zs-qfix__line {
+  padding: 14px 16px;
+}
+.zs-qfix__line p {
+  margin: 0 0 10px;
+  font: 700 17px / 1.4 var(--font-title);
+}
+.zs-qfix__line.is-ok {
+  border-color: var(--accent-line);
+}
+.zs-qfix__slip {
+  margin: 0;
+}
+.zs-qfix__drill,
+.zs-qfix__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zs-qfix__drill > .zs-muted,
+.zs-qfix__cards > .zs-muted {
+  margin: 0;
+}
+.zs-qfix__cards > .zs-btn {
+  align-self: flex-start;
+}
+
+/* Warm-up */
+.zs-warm__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zs-warm__head .zs-title {
+  margin: 0;
+}
+.zs-warm > .zs-soft {
+  margin: 0;
+}
+.zs-warm__start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.zs-warm__again {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.zs-warm__again p {
+  margin: 0;
+}
+.zs-warm__done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 24px;
+}
+.zs-warm__done h2 {
+  margin: 0;
+  font: 800 22px var(--font-title);
+}
+.zs-warm__done p {
+  margin: 0;
+}
+
+/* Retry notes on the step intro and the words quiz */
+.zs-retry-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zs-intro__retry-side {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.zs-quiz__hint {
+  margin: 0;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .zs-help__head {
+    padding: 20px;
+    gap: 18px;
+  }
+  .zs-help__title {
+    font-size: 26px;
+  }
+  .zs-help__actions .zs-btn {
+    width: 100%;
+  }
+  .zs-help__fix {
+    padding: 14px;
+    gap: 12px;
+  }
+}

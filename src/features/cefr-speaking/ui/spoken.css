@@ -1,0 +1,50 @@
+/* The games' answer box (ui/SpokenAnswer.jsx): live words or a text box. */
+.zs-spoken {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zs-spoken p {
+  margin: 0;
+}
+.zs-spoken__heard {
+  min-height: 70px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--panel2);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.zs-spoken__heard.is-empty {
+  color: var(--muted);
+}
+button.zs-spoken__switch {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: 700 13px var(--font-body);
+  cursor: pointer;
+}
+.zs-spoken__type {
+  display: flex;
+  gap: 8px;
+}
+.zs-spoken__type input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font: 500 15px var(--font-body);
+}
+.zs-spoken__type input:focus-visible {
+  outline: 3px solid var(--accent-line);
+}
+.zs-spoken__err {
+  color: var(--coral);
+  font-size: 14px;
+}

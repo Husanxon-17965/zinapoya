@@ -1,0 +1,284 @@
+/* S20 Reminders */
+
+.zs-rem {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.zs-rem header .zs-title {
+  margin: 0;
+}
+.zs-rem__line {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.zs-rem__layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+/* Settings */
+.zs-rem__settings {
+  flex: 3 1 460px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 24px;
+}
+.zs-rem__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.zs-rem__row:first-child {
+  padding: 18px 20px;
+}
+.zs-rem__row > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.zs-rem__row h2 {
+  margin: 0;
+  font: 800 17px var(--font-title);
+}
+.zs-rem__row h3 {
+  margin: 0;
+  font: 700 14px var(--font-body);
+}
+.zs-rem__row p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.zs-rem__block {
+  margin: 0;
+  padding: 18px 20px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.zs-rem__block legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 0;
+  font: 700 14px var(--font-body);
+}
+.zs-rem .is-off {
+  opacity: 0.5;
+}
+.zs-rem__chips {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+button.zs-rem__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--soft);
+  font: 700 14px var(--font-body);
+  cursor: pointer;
+}
+button.zs-rem__chip[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--panel);
+}
+button.zs-rem__chan[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.zs-rem__tick {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--line);
+  font-size: 12px;
+}
+.zs-rem__chan[aria-pressed='true'] .zs-rem__tick {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--btn-ink);
+}
+button.zs-rem__chip:focus-visible,
+button.zs-switch:focus-visible,
+.zs-rem__quiet select:focus-visible {
+  outline: 3px solid var(--accent-line);
+  outline-offset: 2px;
+}
+.zs-rem__hint {
+  margin: 10px 0 0;
+  font-size: 13px;
+}
+.zs-rem__chanlist {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.zs-rem__msg {
+  margin: 10px 0 0;
+  color: var(--coral);
+  font-size: 14px;
+  font-weight: 600;
+}
+.zs-rem__quiet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zs-rem__quiet select {
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  font: 700 13px var(--font-body);
+}
+.zs-rem__foot {
+  margin: 0;
+  padding: 14px 20px 6px;
+  font-size: 13px;
+}
+.zs-rem__now {
+  margin: 6px 20px 18px;
+}
+
+.zs-rem__tg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.zs-rem__tg p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* On/off switch */
+button.zs-switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border: 0;
+  border-radius: 15px;
+  background: var(--track);
+  cursor: pointer;
+}
+button.zs-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+button.zs-switch[aria-checked='true'] {
+  background: var(--accent);
+}
+button.zs-switch[aria-checked='true'] span {
+  left: 25px;
+}
+button.zs-switch:disabled {
+  cursor: default;
+}
+
+/* Lock-screen preview (always dark, like a phone at night) */
+.zs-rem__phone {
+  flex: 2 1 320px;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 18px 18px;
+  border-radius: 34px;
+  background: linear-gradient(170deg, #0f3b3d, #061a1b 70%);
+  color: #fff;
+  box-shadow: var(--card-shadow);
+}
+.zs-rem__clock {
+  text-align: center;
+  font: 300 54px / 1 var(--font-title);
+  letter-spacing: -0.02em;
+}
+.zs-rem__date {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.zs-rem__note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.zs-rem__note > div {
+  flex: 1;
+  min-width: 0;
+}
+.zs-rem__noteicon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #10201f;
+  font: 800 14px var(--font-title);
+}
+.zs-rem__notetop {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  opacity: 0.7;
+}
+.zs-rem__notetitle {
+  margin-top: 2px;
+  font: 700 14px var(--font-body);
+}
+.zs-rem__notebody {
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.zs-rem__phonefoot {
+  margin: 4px 0 0;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+@media (max-width: 767px) {
+  .zs-rem__row {
+    flex-wrap: wrap;
+  }
+  .zs-rem__phone {
+    max-width: none;
+  }
+}
